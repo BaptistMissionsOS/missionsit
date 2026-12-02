@@ -1,0 +1,245 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Server side of the Prayer Wall home, read by the shared module home island.
+
+What is being prayed for, how long each has been prayed for, what God has answered, and the
+teams and updates that carry it to the people praying.
+"""
+
+import frappe
+from frappe import _
+
+from missionsit import module_home as mh
+
+REQUEST = "Mit Prayer Request"
+TEAM = "Mit Prayer Team"
+MEMBER = "Mit Prayer Team Member"
+UPDATE = "Mit Prayer Update"
+ANSWER_API = "missionsit.mit_overview.page.overview.overview.mark_prayer_answered"
+
+ANSWERED_DAYS = 90
+LONG_DAYS = 90
+
+VERSE = '<i>"The effectual fervent prayer of a righteous man availeth much"</i> (James 5:16)'
+
+
+@frappe.whitelist(methods=["GET"])
+def get_home() -> dict:
+	praying = mh.count(REQUEST, {"status": "Active"})
+	answered = mh.count(REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]})
+	teams = mh.rows(TEAM, {"is_active": 1}, ["name"])
+
+	if praying:
+		headline = mh.plural(
+			praying, _("1 request is being prayed for."), _("{0} requests are being prayed for.")
+		)
+	else:
+		headline = _("No requests on the wall. Add what the field needs prayer for.")
+
+	return mh.home(
+		module="prayer-wall",
+		title=_("Prayer Wall"),
+		icon="hand-heart",
+		sidebar="Prayer Wall",
+		lede=VERSE,
+		headline=headline,
+		stats=[
+			mh.stat(_("Praying"), praying, REQUEST, {"status": "Active"}),
+			mh.stat(
+				_("Answered"),
+				answered,
+				REQUEST,
+				{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
+				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+			),
+			mh.stat(_("Active teams"), len(teams), TEAM, {"is_active": 1}),
+			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams])),
+		],
+		actions=[
+			mh.action(_("New request"), REQUEST, "plus", primary=True),
+			mh.action(_("Post an update"), UPDATE, "bell"),
+		],
+		attention_rows=[
+			mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
+			mh.attention(
+				_("Requests in prayer over {0} days").format(LONG_DAYS),
+				REQUEST,
+				{"status": "Active", "date_requested": ["<", mh.days_ago(LONG_DAYS)]},
+				"hourglass",
+			),
+			mh.attention(
+				_("Requests not shared with a team"),
+				REQUEST,
+				{"status": "Active", "share_with_prayer_team": 0},
+				"users",
+			),
+		],
+		sections=[
+			_praying(praying),
+			_answered(answered),
+			_teams(),
+			_updates(),
+		],
+	)
+
+
+def _intercessors(teams: list[str]) -> int:
+	"""People on the active teams, each counted once however many teams they are on."""
+	if not teams or not mh.can_read(TEAM):
+		return 0
+	members = frappe.get_all(
+		MEMBER,
+		filters={"parenttype": TEAM, "parent": ["in", teams]},
+		fields=["supporter", "user"],
+	)
+	return len({m.supporter or m.user for m in members if m.supporter or m.user})
+
+
+def _days(start, end=None) -> int:
+	start = frappe.utils.getdate(start)
+	end = frappe.utils.getdate(end) if end else mh.today()
+	return max((end - start).days, 0)
+
+
+def _in_prayer(days: int) -> str:
+	if not days:
+		return _("Asked today")
+	return mh.plural(days, _("1 day in prayer"), _("{0} days in prayer"))
+
+
+def _praying(total: int) -> dict:
+	found = mh.rows(
+		REQUEST,
+		{"status": "Active"},
+		["name", "request_title", "missionary", "category", "request_text", "date_requested", "creation"],
+		order_by="date_requested desc, creation desc",
+		limit=8,
+	)
+	return mh.section(
+		"list",
+		"praying",
+		_("Praying now"),
+		count=total,
+		rows=[
+			mh.row(
+				r.request_title,
+				REQUEST,
+				r.name,
+				meta=mh.join(
+					r.missionary,
+					_(r.category) if r.category else "",
+					_in_prayer(_days(r.date_requested or r.creation)),
+				),
+				hint=mh.excerpt(r.request_text, 240),
+				tone="accent",
+				action=mh.row_action(
+					_("Mark answered"), ANSWER_API, {"name": r.name}, _("Answered. Praise God!")
+				),
+			)
+			for r in found
+		],
+		empty=_("No active prayer requests."),
+		more=mh.more(_("All active requests"), REQUEST, {"status": "Active"}) if total > len(found) else None,
+	)
+
+
+def _answered(total: int) -> dict:
+	found = mh.rows(
+		REQUEST,
+		{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
+		["name", "request_title", "missionary", "date_requested", "date_answered", "creation"],
+		order_by="date_answered desc, creation desc",
+		limit=6,
+	)
+
+	def after(r) -> str:
+		days = _days(r.date_requested or r.creation, r.date_answered)
+		if not days:
+			return _("Answered the same day")
+		return mh.plural(days, _("Answered after 1 day"), _("Answered after {0} days"))
+
+	return mh.section(
+		"list",
+		"answered",
+		_("Answered"),
+		area="side",
+		note=_("The last {0} days.").format(ANSWERED_DAYS),
+		rows=[
+			mh.row(
+				r.request_title,
+				REQUEST,
+				r.name,
+				meta=mh.join(r.missionary, after(r)),
+				tone="green",
+				date=mh.iso(r.date_answered),
+			)
+			for r in found
+		],
+		empty=_("No answered prayers in the last {0} days yet.").format(ANSWERED_DAYS),
+		more=mh.more(_("All answered"), REQUEST, {"status": "Answered"}) if total > len(found) else None,
+	)
+
+
+def _teams() -> dict:
+	teams = mh.rows(
+		TEAM,
+		{},
+		["name", "team_name", "missionary", "is_active"],
+		order_by="is_active desc, modified desc",
+		limit=6,
+	)
+	sizes = {}
+	if teams:
+		for m in frappe.get_all(
+			MEMBER, filters={"parenttype": TEAM, "parent": ["in", [t.name for t in teams]]}, fields=["parent"]
+		):
+			sizes[m.parent] = sizes.get(m.parent, 0) + 1
+	return mh.section(
+		"list",
+		"teams",
+		_("Prayer teams"),
+		area="side",
+		rows=[
+			mh.row(
+				t.team_name or t.name,
+				TEAM,
+				t.name,
+				meta=mh.join(t.missionary, mh.plural(sizes.get(t.name, 0), _("1 member"), _("{0} members"))),
+				badge=None if t.is_active else "Inactive",
+				tone=None if t.is_active else "gray",
+			)
+			for t in teams
+		],
+		empty=_("No prayer teams yet. A team lets you share requests with the people who pray."),
+		more=mh.more(_("All teams"), TEAM),
+	)
+
+
+def _updates() -> dict:
+	found = mh.rows(
+		UPDATE,
+		{},
+		["name", "update_title", "missionary", "status", "update_date", "prayer_team"],
+		order_by="update_date desc, creation desc",
+		limit=6,
+	)
+	return mh.section(
+		"list",
+		"updates",
+		_("Prayer updates"),
+		rows=[
+			mh.row(
+				r.update_title,
+				UPDATE,
+				r.name,
+				meta=mh.join(r.missionary, _("to {0}").format(r.prayer_team) if r.prayer_team else ""),
+				badge=r.status,
+				tone="orange" if r.status == "Draft" else "green",
+				date=mh.iso(r.update_date),
+			)
+			for r in found
+		],
+		empty=_("No prayer updates yet. Post one when there is news or an answer to share."),
+		more=mh.more(_("All updates"), UPDATE),
+	)
