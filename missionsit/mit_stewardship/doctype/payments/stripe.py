@@ -110,7 +110,7 @@ def on_payment_request_update(doc, method=None):
 
 def _ensure_supporter(email: str, missionary: str) -> str:
 	"""Find or create a Supporter record for *email* under *missionary*."""
-	existing = frappe.db.get_value("Mit Peoples Supporter", {"email": email, "missionary": missionary}, "name")
+	existing = frappe.db.get_value("Mit Contacts Supporter", {"email": email, "missionary": missionary}, "name")
 	if existing:
 		return existing
 	parts = (email.split("@")[0] or "Friend").replace(".", " ").title().split(" ", 1)
@@ -118,7 +118,7 @@ def _ensure_supporter(email: str, missionary: str) -> str:
 	last_name = parts[1] if len(parts) > 1 else "Online"
 	supporter = frappe.get_doc(
 		{
-			"doctype": "Mit Peoples Supporter",
+			"doctype": "Mit Contacts Supporter",
 			"first_name": first_name,
 			"last_name": last_name,
 			"email": email,
@@ -154,7 +154,7 @@ def _supporter_for_payment(doc) -> str | None:
 	supporter = getattr(doc.flags, "missionsit_supporter", None)
 	if supporter:
 		return supporter
-	return frappe.db.get_value("Mit Peoples Supporter", {"email": doc.email_to}, "name")
+	return frappe.db.get_value("Mit Contacts Supporter", {"email": doc.email_to}, "name")
 
 
 def _default_stripe_account() -> str:

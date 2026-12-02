@@ -72,7 +72,7 @@ def _published_counts() -> list[dict]:
 		{
 			"label": _("Missionary profiles"),
 			"value": _count("Mit Web App Missionary Profile Page", {"is_published": 1}),
-			"of": _count("Mit Peoples Missionary"),
+			"of": _count("Mit Contacts Missionary"),
 			"doctype": "Mit Web App Missionary Profile Page",
 		},
 		{
@@ -106,13 +106,13 @@ def _checklist() -> list[dict]:
 		)
 	)
 	without_profile = [
-		m for m in frappe.get_list("Mit Peoples Missionary", pluck="name", limit_page_length=0) if m not in profiled
+		m for m in frappe.get_list("Mit Contacts Missionary", pluck="name", limit_page_length=0) if m not in profiled
 	]
 	items = [
 		{
 			"label": _("Missionaries without a published profile"),
 			"count": len(without_profile),
-			"doctype": "Mit Peoples Missionary",
+			"doctype": "Mit Contacts Missionary",
 			"filters": {"name": ["in", without_profile]} if without_profile else {},
 		},
 		{

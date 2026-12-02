@@ -41,7 +41,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Peoples Missionary",
+   "options": "Mit Contacts Missionary",
    "in_standard_filter": 1
   },
   {
