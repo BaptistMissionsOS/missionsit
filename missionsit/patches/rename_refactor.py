@@ -1,13 +1,17 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Rename modules and doctypes to their final names: Stewardship, Peoples, Trips and friends.
+"""Rename modules and doctypes to their final names: Stewardship, Contacts, Trips and friends.
 
 An earlier version of `rename_to_mit` landed intermediate names on existing sites
 (`Mit Finances`, `Mit People`, `Mit Trip`, `Mit Website`, `Mit Setup`, `Mit Summary`,
 `Mit Ministries`, `Mit Prayers`, `Mit Help`). The code now points at the final names. On
 a fresh site `rename_to_mit` lands the final names directly and this patch is a no-op;
 on a migrated site this patch carries the stragglers over.
+
+The `Mit People X` targets originally pointed at `Mit Peoples X`. When Peoples was
+renamed to Contacts, the map was retargeted so that a very old site lands at the final
+`Mit Contacts X` names in one hop; `rename_peoples_to_contacts` carries the rest.
 
 Renaming a DocType renames `tabX` to `tabY`, updates every Link and Dynamic Link that
 points at it, and rewrites `doctype` columns in child rows. Carrying each child row's
@@ -34,14 +38,14 @@ DOCTYPE_RENAMES = {
 	"Mit Ministries Activity": "Mit Outreach Activity",
 	"Mit Ministries Partner": "Mit Outreach Partner",
 	"Mit Ministries Project": "Mit Outreach Project",
-	"Mit People Church": "Mit Peoples Church",
-	"Mit People Interaction": "Mit Peoples Interaction",
-	"Mit People Missionary": "Mit Peoples Missionary",
-	"Mit People Organization": "Mit Peoples Organization",
-	"Mit People Partnership Stage": "Mit Peoples Partnership Stage",
-	"Mit People Supporter": "Mit Peoples Supporter",
-	"Mit People Supporter Group": "Mit Peoples Supporter Group",
-	"Mit People Supporter Referral": "Mit Peoples Supporter Referral",
+	"Mit People Church": "Mit Contacts Church",
+	"Mit People Interaction": "Mit Contacts Interaction",
+	"Mit People Missionary": "Mit Contacts Missionary",
+	"Mit People Organization": "Mit Contacts Organization",
+	"Mit People Partnership Stage": "Mit Contacts Partnership Stage",
+	"Mit People Supporter": "Mit Contacts Supporter",
+	"Mit People Supporter Group": "Mit Contacts Supporter Group",
+	"Mit People Supporter Referral": "Mit Contacts Supporter Referral",
 	"Mit Trip": "Mit Trips",
 	"Mit Trip Application": "Mit Trips Application",
 	"Mit Trip Expense": "Mit Trips Expense",
@@ -56,7 +60,7 @@ MODULE_RENAMES = {
 	"Mit Finances": "Mit Stewardship",
 	"Mit Help": "Mit Helps",
 	"Mit Ministries": "Mit Outreach",
-	"Mit People": "Mit Peoples",
+	"Mit People": "Mit Contacts",
 	"Mit Prayers": "Mit Prayer Wall",
 	"Mit Setup": "Mit Configs",
 	"Mit Summary": "Mit Overview",

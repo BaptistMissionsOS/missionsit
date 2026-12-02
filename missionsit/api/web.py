@@ -95,7 +95,7 @@ def get_portal() -> dict:
 	if user == "Guest":
 		frappe.throw(_("Sign in to see your member portal."), frappe.PermissionError)
 	email = frappe.db.get_value("User", user, "email") or user
-	supporters = frappe.get_all("Mit Peoples Supporter", filters={"email": email}, pluck="name")
+	supporters = frappe.get_all("Mit Contacts Supporter", filters={"email": email}, pluck="name")
 
 	donations, recurring, pledges = [], [], []
 	if supporters:
@@ -250,7 +250,7 @@ def _missionary_names(names: list[str]) -> dict[str, str]:
 		return {}
 	return dict(
 		frappe.get_all(
-			"Mit Peoples Missionary",
+			"Mit Contacts Missionary",
 			filters={"name": ["in", names]},
 			fields=["name", "missionary_name"],
 			as_list=True,
@@ -277,7 +277,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 	people = {
 		m.name: m
 		for m in frappe.get_all(
-			"Mit Peoples Missionary",
+			"Mit Contacts Missionary",
 			filters={"name": ["in", [r.missionary for r in rows if r.missionary]]},
 			fields=["name", "missionary_name", "status", "field_country"],
 		)

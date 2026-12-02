@@ -39,11 +39,11 @@ class MitCorrespondenceEmailCampaign(Document):
 		"""Return supporter emails for the linked group's missionary, scoped to those with email consent."""
 		if not self.supporter_group:
 			return []
-		group_missionary = frappe.db.get_value("Mit Peoples Supporter Group", self.supporter_group, "missionary")
+		group_missionary = frappe.db.get_value("Mit Contacts Supporter Group", self.supporter_group, "missionary")
 		if not group_missionary:
 			return []
 		rows = frappe.get_all(
-			"Mit Peoples Supporter",
+			"Mit Contacts Supporter",
 			filters={"missionary": group_missionary, "consent_email": 1},
 			pluck="email",
 		)

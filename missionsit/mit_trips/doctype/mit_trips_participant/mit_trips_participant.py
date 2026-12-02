@@ -22,7 +22,7 @@ class MitTripsParticipant(Document):
 		if not self.supporter:
 			return
 		supporter = frappe.db.get_value(
-			"Mit Peoples Supporter",
+			"Mit Contacts Supporter",
 			self.supporter,
 			["supporter_name", "email", "phone"],
 			as_dict=True,

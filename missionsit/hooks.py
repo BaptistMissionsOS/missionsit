@@ -49,25 +49,25 @@ doc_events = {
 }
 
 permission_query_conditions = {
-	"Mit Peoples Supporter": "missionsit.mit_peoples.doctype.mit_peoples_supporter.mit_peoples_supporter.get_permission_query_conditions",
+	"Mit Contacts Supporter": "missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter.get_permission_query_conditions",
 	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.get_permission_query_conditions",
 	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.get_permission_query_conditions",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.get_permission_query_conditions",
-	"Mit Peoples Interaction": "missionsit.mit_peoples.doctype.mit_peoples_interaction.mit_peoples_interaction.get_permission_query_conditions",
+	"Mit Contacts Interaction": "missionsit.mit_contacts.doctype.mit_contacts_interaction.mit_contacts_interaction.get_permission_query_conditions",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.get_permission_query_conditions",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.get_permission_query_conditions",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.get_permission_query_conditions",
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
-	"Mit Peoples Missionary": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
+	"Mit Contacts Missionary": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
 }
 
 has_permission = {
-	"Mit Peoples Supporter": "missionsit.mit_peoples.doctype.mit_peoples_supporter.mit_peoples_supporter.has_permission",
+	"Mit Contacts Supporter": "missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter.has_permission",
 	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.has_permission",
 	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.has_permission",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.has_permission",
-	"Mit Peoples Interaction": "missionsit.mit_peoples.doctype.mit_peoples_interaction.mit_peoples_interaction.has_permission",
+	"Mit Contacts Interaction": "missionsit.mit_contacts.doctype.mit_contacts_interaction.mit_contacts_interaction.has_permission",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.has_permission",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.has_permission",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",

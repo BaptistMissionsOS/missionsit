@@ -4,6 +4,7 @@ missionsit.patches.reorganize_modules
 missionsit.patches.rename_to_mit
 missionsit.patches.rename_help_faq_doctype
 missionsit.patches.rename_refactor
+missionsit.patches.rename_peoples_to_contacts
 
 
 # Patches added in this section will be executed after doctypes are migrated

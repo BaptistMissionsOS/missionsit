@@ -41,7 +41,7 @@
    "fieldname": "supporter",
    "fieldtype": "Link",
    "label": "Supporter",
-   "options": "Mit Peoples Supporter",
+   "options": "Mit Contacts Supporter",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -51,7 +51,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Peoples Missionary",
+   "options": "Mit Contacts Missionary",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
