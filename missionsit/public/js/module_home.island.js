@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 //
 // Module home — one Vue 3 "island" shared by every module's desk home page (Contacts, Trips,
-// Stewardship and the rest). Each page's server method returns the same payload shape
+// Stewardship, Web App and the rest). Each page's server method returns the same payload shape
 // (see missionsit/module_home.py) and this file draws it. Vue is pulled from esm.sh so no
 // build step is needed, the same as the Overview and Web App islands.
 //
@@ -135,6 +135,12 @@ function actionButton(row) {
 	);
 }
 
+function copy(text) {
+	const done = () => frappe.show_alert?.({ message: __("Link copied"), indicator: "green" });
+	if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done);
+	else frappe.utils.copy_to_clipboard?.(text);
+}
+
 // --- Header -------------------------------------------------------------------------------
 
 const Header = {
@@ -156,7 +162,19 @@ const Header = {
 								{ class: "mh-head__actions" },
 								d.actions.map((a) =>
 									a.url
-										? h("a", { key: a.label, class: "mh-button", href: a.url, target: "_blank", rel: "noopener" }, [
+										? h(
+												"a",
+												{
+													key: a.label,
+													class: ["mh-button", a.primary && "mh-button--primary"],
+													href: a.url,
+													target: "_blank",
+													rel: "noopener",
+												},
+												[h("span", { innerHTML: icon(a.icon) }), a.label],
+										  )
+										: a.copy
+										? h("button", { key: a.label, type: "button", class: "mh-button", onClick: () => copy(a.copy) }, [
 												h("span", { innerHTML: icon(a.icon) }),
 												a.label,
 										  ])
@@ -580,7 +598,61 @@ const FaqSection = {
 	},
 };
 
+// On and off switches, each saved as soon as it is flipped through the section's method.
+function SwitchesSection(s) {
+	return [
+		h(
+			"ul",
+			{ class: "mh-switches" },
+			s.rows.map((r) => {
+				const key = `switch:${r.field}`;
+				return h(
+					"li",
+					{ key: r.field },
+					h(
+						"button",
+						{
+							type: "button",
+							role: "switch",
+							"aria-checked": String(!!r.on),
+							class: ["mh-switch", r.on && "is-on"],
+							disabled: !s.can_edit || !!busy[key],
+							onClick: () => flip(s, r),
+						},
+						[
+							h("span", { class: "mh-switch__track", "aria-hidden": "true" }, h("span", { class: "mh-switch__thumb" })),
+							h("span", { class: "mh-switch__text" }, [
+								h("span", { class: "mh-switch__label" }, r.label),
+								r.hint ? h("span", { class: "mh-switch__hint" }, r.hint) : null,
+							]),
+							h("span", { class: "mh-switch__state" }, r.on ? __("On") : __("Off")),
+						],
+					),
+				);
+			}),
+		),
+	];
+}
+
+async function flip(s, r) {
+	const key = `switch:${r.field}`;
+	busy[key] = true;
+	try {
+		const res = await frappe.xcall(s.method, { field: r.field, on: r.on ? 0 : 1 });
+		r.on = res.on;
+		frappe.show_alert?.({
+			message: res.on ? __("{0} turned on", [r.label]) : __("{0} turned off", [r.label]),
+			indicator: res.on ? "green" : "orange",
+		});
+	} catch (err) {
+		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+	} finally {
+		busy[key] = false;
+	}
+}
+
 const SECTIONS = {
+	switches: SwitchesSection,
 	list: ListSection,
 	progress: ProgressSection,
 	bars: BarsSection,

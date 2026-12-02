@@ -130,7 +130,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 
 ## 🏠 Module homes
 
-Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/prayer-wall` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all thirteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. Overview and Web App keep their own islands.
+Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island.
 
 ## ⚙️ Stripe setup
 

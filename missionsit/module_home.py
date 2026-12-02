@@ -149,9 +149,14 @@ def action(label: str, doctype: str, icon: str = "plus", primary: bool = False) 
 	return {"label": label, "doctype": doctype, "icon": icon, "primary": primary}
 
 
-def link_action(label: str, url: str, icon: str = "external-link") -> dict:
+def link_action(label: str, url: str, icon: str = "external-link", primary: bool = False) -> dict:
 	"""A header button that opens a page of the site in a new tab."""
-	return {"label": label, "url": url, "icon": icon}
+	return {"label": label, "url": url, "icon": icon, "primary": primary}
+
+
+def copy_action(label: str, text: str, icon: str = "copy") -> dict:
+	"""A header button that copies *text*, such as a link to share."""
+	return {"label": label, "copy": text, "icon": icon}
 
 
 def attention(label: str, doctype: str, filters: dict, icon: str) -> dict | None:
@@ -168,7 +173,8 @@ def attention(label: str, doctype: str, filters: dict, icon: str) -> dict | None
 
 
 def section(kind: str, key: str, title: str, area: str = "main", **data) -> dict:
-	"""A block on the page. *kind* is one of list, progress, bars, chart, days, checklist, faq.
+	"""A block on the page. *kind* is one of list, progress, bars, chart, days, checklist, faq,
+	switches.
 	*area* is main (the wide column), side, or full."""
 	return {"kind": kind, "key": key, "title": title, "area": area, **data}
 

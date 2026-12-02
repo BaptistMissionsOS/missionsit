@@ -1,9 +1,9 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-// Web App home: the desk page that hosts a Vue 3 + frappe-ui island for running the public
-// web app at /missions. The island lives in public/js/web_app_home.island.js so it can be
-// redesigned without touching this loader.
+// Web App home: the desk page for running the public web app at /missions. It mounts the shared
+// module home island; what it shows comes from get_home in web_app.py, and how it looks lives in
+// public/js/module_home.island.js.
 
 frappe.pages["web-app"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
@@ -11,22 +11,21 @@ frappe.pages["web-app"].on_page_load = function (wrapper) {
 		title: __("Web App"),
 		single_column: true,
 	});
-	const cacheBust = Date.now();
-	document.getElementById("mit-web-app-home-css")?.remove();
-	const link = document.createElement("link");
-	link.id = "mit-web-app-home-css";
-	link.rel = "stylesheet";
-	link.href = `/assets/missionsit/css/web_app_home.css?v=${cacheBust}`;
-	document.head.appendChild(link);
-	const $mount = $('<div class="mit-web-app-home"></div>').appendTo(page.body);
+	const version = Date.now();
+	const mountPoint = $("<div></div>").appendTo(page.body)[0];
 
-	import(`/assets/missionsit/js/web_app_home.island.js?v=${cacheBust}`)
+	import(`/assets/missionsit/js/module_home.island.js?v=${version}`)
 		.then((mod) => {
-			wrapper.web_app_island = mod.mount($mount[0]);
+			wrapper.home = mod.mount(mountPoint, {
+				method: "missionsit.mit_web_app.page.web_app.web_app.get_home",
+				module: "web-app",
+				title: __("Web App"),
+				version,
+			});
 		})
 		.catch((err) => {
-			$mount.html(
-				`<div class="wa-status">${frappe.utils.escape_html(
+			$(mountPoint).html(
+				`<div class="text-muted" style="padding: 48px 0; text-align: center">${frappe.utils.escape_html(
 					__("The Web App home could not load: {0}", [err.message || err]),
 				)}</div>`,
 			);
@@ -34,5 +33,5 @@ frappe.pages["web-app"].on_page_load = function (wrapper) {
 };
 
 frappe.pages["web-app"].on_page_show = function (wrapper) {
-	wrapper.web_app_island?.reload?.();
+	wrapper.home?.reload?.();
 };
