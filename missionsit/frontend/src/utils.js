@@ -32,3 +32,23 @@ export const links = {
   account: '/me',
   desk: '/desk',
 }
+
+// How long ago a date was, in words: "today", "3 days ago", "2 weeks ago". Past two months it
+// gives the date itself.
+export function ago(iso) {
+  if (!iso) return ''
+  const then = new Date(`${String(iso).slice(0, 10)}T00:00:00`)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const days = Math.round((now - then) / 86400000)
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 14) return `${days} days ago`
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`
+  return `on ${day(iso)}`
+}
+
+// "1 church" or "3 churches".
+export function plural(n, one, many) {
+  return n === 1 ? `1 ${one}` : `${Number(n || 0).toLocaleString()} ${many}`
+}

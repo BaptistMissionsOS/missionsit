@@ -9,7 +9,9 @@ import { links } from '@/utils'
 
 const nav = [
   { label: 'Missionaries', to: '/missionaries' },
+  { label: 'Prayer Wall', to: '/prayer-wall' },
   { label: 'Church Directory', to: '/directory' },
+  { label: 'Marketplace', to: '/marketplace' },
   { label: 'Give', to: '/give' },
 ]
 const open = ref(false)
@@ -27,12 +29,12 @@ watch(() => route.fullPath, () => (open.value = false))
         <span class="heading t-h4 truncate">{{ site.data?.title || 'Missions' }}</span>
       </RouterLink>
 
-      <nav class="ml-4 hidden items-center gap-1 md:flex" aria-label="Main">
+      <nav class="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Main">
         <RouterLink
-          v-for="item in nav"
+          v-for="item in nav.slice(0, -1)"
           :key="item.to"
           :to="item.to"
-          class="rounded-3 px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
+          class="whitespace-nowrap rounded-3 px-2.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink xl:px-3"
           active-class="!text-airmail"
         >
           {{ item.label }}
@@ -56,7 +58,7 @@ watch(() => route.fullPath, () => (open.value = false))
         </a>
         <button
           type="button"
-          class="grid size-9 place-items-center rounded-3 hover:bg-mist md:hidden"
+          class="grid size-9 place-items-center rounded-3 hover:bg-mist lg:hidden"
           :aria-expanded="open"
           aria-controls="mobile-nav"
           aria-label="Menu"
@@ -66,7 +68,7 @@ watch(() => route.fullPath, () => (open.value = false))
         </button>
       </div>
     </div>
-    <nav v-if="open" id="mobile-nav" class="page border-t border-ink/10 py-2 md:hidden" aria-label="Main">
+    <nav v-if="open" id="mobile-nav" class="page border-t border-ink/10 py-2 lg:hidden" aria-label="Main">
       <RouterLink
         v-for="item in nav"
         :key="item.to"

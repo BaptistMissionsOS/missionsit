@@ -1,0 +1,106 @@
+<!-- This source code is freely given for the sake of the gospel (Matthew 10:8)
+     and is licensed under MIT No Attribution (MIT-0). -->
+<script setup>
+// One request on the Prayer Wall: what to pray for, who asked, and an "I prayed" button that
+// counts each visitor once. An answered request shows how many prayed instead of the button.
+import { computed, ref } from 'vue'
+import { Avatar } from 'frappe-ui'
+import { prayed, prayFor } from '@/prayed'
+import { ago, day, plural } from '@/utils'
+
+const props = defineProps({
+  request: { type: Object, required: true },
+  // Leave out who asked, on a missionary's own profile.
+  showWho: { type: Boolean, default: true },
+})
+
+const LONG = 240
+const open = ref(false)
+const error = ref('')
+const done = computed(() => prayed.has(props.request.name))
+const who = computed(() => props.request.from || {})
+const long = computed(() => (props.request.text || '').length > LONG)
+
+async function pray() {
+  error.value = ''
+  try {
+    await prayFor(props.request)
+  } catch {
+    error.value = 'That did not go through. Try again.'
+  }
+}
+</script>
+
+<template>
+  <article
+    class="flex flex-col rounded-6 border p-5"
+    :class="request.answered ? 'border-sage/25 bg-sage-tint/60' : 'border-ink/10 bg-white'"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-xs font-semibold uppercase tracking-[0.08em]" :class="request.answered ? 'text-sage' : 'text-airmail'">
+        {{ request.category || 'Prayer' }}
+      </span>
+      <span v-if="request.answered" class="inline-flex items-center gap-1 rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-white">
+        <span class="lucide-check size-3.5" aria-hidden="true" />Answered
+      </span>
+    </div>
+
+    <h3 class="heading t-h4 mt-2">{{ request.title }}</h3>
+    <p v-if="request.text" class="mt-2 whitespace-pre-line text-[15px] leading-7 text-ink-soft" :class="{ 'line-clamp-5': long && !open }">
+      {{ request.text }}
+    </p>
+    <button v-if="long" type="button" class="mt-1 self-start text-sm font-semibold text-airmail hover:underline" :aria-expanded="open" @click="open = !open">
+      {{ open ? 'Show less' : 'Read more' }}
+    </button>
+
+    <div class="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-5">
+      <div class="flex min-w-0 items-center gap-2.5 text-sm">
+        <template v-if="showWho">
+          <template v-if="who.kind === 'missionary'">
+            <img v-if="who.image" :src="who.image" alt="" class="size-8 shrink-0 rounded-full object-cover" />
+            <Avatar v-else :label="who.name" size="md" class="shrink-0" />
+          </template>
+          <span v-else class="grid size-8 shrink-0 place-items-center rounded-full bg-mist text-ink-soft" aria-hidden="true">
+            <span class="lucide-hand-heart size-4" />
+          </span>
+        </template>
+        <span class="min-w-0 leading-5">
+          <template v-if="showWho">
+            <RouterLink
+              v-if="who.kind === 'missionary' && who.slug"
+              :to="`/missionaries/${encodeURIComponent(who.slug)}`"
+              class="block truncate font-semibold text-ink hover:text-airmail"
+            >
+              {{ who.name }}
+            </RouterLink>
+            <span v-else class="block truncate font-semibold text-ink">
+              {{ who.name || (who.kind === 'missionary' ? 'One of our missionaries' : 'Someone visiting') }}
+            </span>
+          </template>
+          <span class="block text-ink-soft">
+            <template v-if="request.answered && request.date_answered">Answered {{ day(request.date_answered) }}</template>
+            <template v-else>Asked {{ ago(request.date_requested) }}</template>
+          </span>
+        </span>
+      </div>
+
+      <p v-if="request.answered" class="text-sm font-medium text-sage">
+        {{ request.prayed ? `${plural(request.prayed, 'person', 'people')} prayed` : '' }}
+      </p>
+      <button
+        v-else
+        type="button"
+        class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors"
+        :class="done ? 'border-airmail bg-airmail text-white' : 'border-ink/15 text-ink hover:border-airmail hover:text-airmail'"
+        :aria-pressed="done"
+        :aria-label="done ? `You prayed for this. ${request.prayed} prayed in all.` : `I prayed for this. ${request.prayed} prayed so far.`"
+        @click="pray"
+      >
+        <span class="lucide-hand-heart size-4" aria-hidden="true" />
+        {{ done ? 'You prayed' : 'I prayed' }}
+        <span class="tabular-nums" :class="done ? 'text-white/80' : 'text-ink-soft'" aria-hidden="true">{{ request.prayed }}</span>
+      </button>
+    </div>
+    <p v-if="error" class="mt-2 text-sm text-[#C33A3A]" role="alert">{{ error }}</p>
+  </article>
+</template>
