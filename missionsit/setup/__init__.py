@@ -26,10 +26,10 @@ def _seed_partnership_stages():
 
 
 def _seed_default_fund():
-	if not frappe.db.exists("Mit Finances Fund", "General Support"):
+	if not frappe.db.exists("Mit Stewardship Fund", "General Support"):
 		frappe.get_doc(
 			{
-				"doctype": "Mit Finances Fund",
+				"doctype": "Mit Stewardship Fund",
 				"fund_name": "General Support",
 				"is_default": 1,
 				"status": "Active",

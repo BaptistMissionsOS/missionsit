@@ -31,53 +31,53 @@ website_route_rules = [
 ]
 
 doc_events = {
-	"Mit Finances Donation": {
-		"before_insert": "missionsit.mit_finances.doctype.mit_finances_donation.mit_finances_donation.mark_first_gift",
+	"Mit Stewardship Donation": {
+		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"after_insert": [
-			"missionsit.mit_finances.doctype.mit_finances_donation.mit_finances_donation.create_thank_you_task",
-			"missionsit.mit_trip.doctype.mit_trip_participant.mit_trip_participant.refresh_amount_raised",
-			"missionsit.mit_website.doctype.mit_website_campaign.mit_website_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.create_thank_you_task",
+			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
+			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 		],
 		"on_trash": [
-			"missionsit.mit_trip.doctype.mit_trip_participant.mit_trip_participant.refresh_amount_raised",
-			"missionsit.mit_website.doctype.mit_website_campaign.mit_website_campaign.refresh_amount_raised",
+			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
+			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 		],
 	},
 	"Payment Request": {
-		"on_update_after_submit": "missionsit.mit_finances.doctype.payments.stripe.on_payment_request_update",
+		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
 	},
 }
 
 permission_query_conditions = {
-	"Mit People Supporter": "missionsit.mit_people.doctype.mit_people_supporter.mit_people_supporter.get_permission_query_conditions",
-	"Mit Finances Pledge": "missionsit.mit_finances.doctype.mit_finances_pledge.mit_finances_pledge.get_permission_query_conditions",
-	"Mit Finances Donation": "missionsit.mit_finances.doctype.mit_finances_donation.mit_finances_donation.get_permission_query_conditions",
+	"Mit Peoples Supporter": "missionsit.mit_peoples.doctype.mit_peoples_supporter.mit_peoples_supporter.get_permission_query_conditions",
+	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.get_permission_query_conditions",
+	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.get_permission_query_conditions",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.get_permission_query_conditions",
-	"Mit People Interaction": "missionsit.mit_people.doctype.mit_people_interaction.mit_people_interaction.get_permission_query_conditions",
+	"Mit Peoples Interaction": "missionsit.mit_peoples.doctype.mit_peoples_interaction.mit_peoples_interaction.get_permission_query_conditions",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.get_permission_query_conditions",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.get_permission_query_conditions",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.get_permission_query_conditions",
-	"Mit Finances Donation Page": "missionsit.mit_finances.doctype.mit_finances_donation_page.mit_finances_donation_page.get_permission_query_conditions",
-	"Mit Finances Recurring Donation": "missionsit.mit_finances.doctype.mit_finances_recurring_donation.mit_finances_recurring_donation.get_permission_query_conditions",
-	"Mit People Missionary": "missionsit.mit_finances.doctype.payments.scope.missionary_permission_query",
+	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
+	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
+	"Mit Peoples Missionary": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
 }
 
 has_permission = {
-	"Mit People Supporter": "missionsit.mit_people.doctype.mit_people_supporter.mit_people_supporter.has_permission",
-	"Mit Finances Pledge": "missionsit.mit_finances.doctype.mit_finances_pledge.mit_finances_pledge.has_permission",
-	"Mit Finances Donation": "missionsit.mit_finances.doctype.mit_finances_donation.mit_finances_donation.has_permission",
+	"Mit Peoples Supporter": "missionsit.mit_peoples.doctype.mit_peoples_supporter.mit_peoples_supporter.has_permission",
+	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.has_permission",
+	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.has_permission",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.has_permission",
-	"Mit People Interaction": "missionsit.mit_people.doctype.mit_people_interaction.mit_people_interaction.has_permission",
+	"Mit Peoples Interaction": "missionsit.mit_peoples.doctype.mit_peoples_interaction.mit_peoples_interaction.has_permission",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.has_permission",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.has_permission",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",
-	"Mit Finances Donation Page": "missionsit.mit_finances.doctype.mit_finances_donation_page.mit_finances_donation_page.has_permission",
-	"Mit Finances Recurring Donation": "missionsit.mit_finances.doctype.mit_finances_recurring_donation.mit_finances_recurring_donation.has_permission",
+	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.has_permission",
+	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.has_permission",
 }
 
 scheduler_events = {
 	"daily": [
-		"missionsit.mit_finances.doctype.mit_finances_recurring_donation.mit_finances_recurring_donation.advance_due_recurring_donations",
+		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 	],
 }

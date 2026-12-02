@@ -21,8 +21,8 @@ def execute():
 
 	app_path = frappe.get_app_path("missionsit")
 	for path in (
-		("mit_website", "sidebar", "web_app", "web_app.json"),
-		("mit_website", "workspace", "web_app", "web_app.json"),
+		("mit_web_app", "sidebar", "mit_web_app", "mit_web_app.json"),
+		("mit_web_app", "workspace", "mit_web_app", "mit_web_app.json"),
 		("dock", "missionsit", "missionsit.json"),
 	):
 		# The workspace file was later replaced by the web-app page; skip what is gone.
