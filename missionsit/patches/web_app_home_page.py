@@ -8,16 +8,20 @@ Migrate has imported the page and the sidebar; remove the workspace, which would
 still answer at /desk/web-app ahead of the page.
 """
 
+import os
+
 import frappe
 from frappe.modules.import_file import import_file_by_path
 
 
 def execute():
+	# The module was Mit Website when this patch was written; rename_refactor, which runs first,
+	# makes it Mit Web App.
 	workspace = frappe.db.get_value("Workspace", "Web App", ["module", "for_user"], as_dict=True)
-	if workspace and workspace.module == "Mit Website" and not workspace.for_user:
+	if workspace and workspace.module in ("Mit Website", "Mit Web App") and not workspace.for_user:
 		frappe.delete_doc("Workspace", "Web App", force=True, ignore_permissions=True)
 
-	import_file_by_path(
-		frappe.get_app_path("missionsit", "mit_website", "sidebar", "web_app", "web_app.json"), force=True
-	)
+	path = frappe.get_app_path("missionsit", "mit_web_app", "sidebar", "mit_web_app", "mit_web_app.json")
+	if os.path.exists(path):
+		import_file_by_path(path, force=True)
 	frappe.clear_cache()
