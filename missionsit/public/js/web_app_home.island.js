@@ -7,7 +7,7 @@
 
 import { createApp, h, reactive, computed, onMounted } from "https://esm.sh/vue@3.5.13";
 
-const API = "missionsit.mit_website.page.web_app.web_app";
+const API = "missionsit.mit_web_app.page.web_app.web_app";
 
 function money(value, currency) {
 	if (window.format_currency) return format_currency(value || 0, currency, 0);
@@ -215,14 +215,14 @@ const App = {
 								? h("ul", { class: "wa-goals" }, [
 										...d.pages.map((p) =>
 											h("li", { key: p.name, class: "wa-goals__item" }, [
-												h("button", { type: "button", class: "wa-goals__name", onClick: () => frappe.set_route("Form", "Mit Finances Donation Page", p.name) }, p.title),
+												h("button", { type: "button", class: "wa-goals__name", onClick: () => frappe.set_route("Form", "Mit Stewardship Donation Page", p.name) }, p.title),
 												h("span", { class: "wa-goals__meta" }, p.missionary_name ? __("Gift page for {0}", [p.missionary_name]) : __("Gift page")),
 												h(Goal, { raised: p.raised, goal: p.goal_amount, currency: p.currency }),
 											]),
 										),
 										...d.campaigns.map((c) =>
 											h("li", { key: c.name, class: "wa-goals__item" }, [
-												h("button", { type: "button", class: "wa-goals__name", onClick: () => frappe.set_route("Form", "Mit Website Campaign", c.name) }, c.campaign_name),
+												h("button", { type: "button", class: "wa-goals__name", onClick: () => frappe.set_route("Form", "Mit Web App Campaign", c.name) }, c.campaign_name),
 												h("span", { class: "wa-goals__meta" }, c.campaign_type ? __("{0} campaign", [c.campaign_type]) : __("Campaign")),
 												h(Goal, { raised: c.amount_raised, goal: c.goal_amount }),
 											]),
@@ -243,7 +243,7 @@ const App = {
 											h(
 												"li",
 												{ key: a.name },
-												h("button", { type: "button", class: "wa-feed__item", onClick: () => frappe.set_route("Form", "Mit Trip Application", a.name) }, [
+												h("button", { type: "button", class: "wa-feed__item", onClick: () => frappe.set_route("Form", "Mit Trips Application", a.name) }, [
 													h("span", { class: "wa-feed__title" }, a.applicant_name || a.name),
 													h("span", { class: "wa-feed__meta" }, `${a.trip}, ${day(a.application_date)}`),
 													h("span", { class: "wa-feed__badge" }, a.status),
@@ -263,7 +263,7 @@ const App = {
 											h(
 												"li",
 												{ key: g.name },
-												h("button", { type: "button", class: "wa-feed__item", onClick: () => frappe.set_route("Form", "Mit Finances Donation", g.name) }, [
+												h("button", { type: "button", class: "wa-feed__item", onClick: () => frappe.set_route("Form", "Mit Stewardship Donation", g.name) }, [
 													h("span", { class: "wa-feed__title" }, g.supporter || __("Anonymous")),
 													h("span", { class: "wa-feed__meta" }, `${g.donation_page}, ${day(g.donation_date)}`),
 													h("span", { class: "wa-feed__amount" }, money(g.amount, g.currency)),

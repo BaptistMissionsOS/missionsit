@@ -24,7 +24,7 @@ DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/positron"
 @frappe.whitelist(allow_guest=True)
 def get_site() -> dict:
 	"""Portal settings, who is signed in, and a short count of the work."""
-	portal = frappe.get_cached_doc("Mit Website Portal")
+	portal = frappe.get_cached_doc("Mit Web App Portal")
 	profiles = _published_profiles()
 	countries = {p["field_country"] for p in profiles if p.get("field_country")}
 	return {
@@ -95,29 +95,29 @@ def get_portal() -> dict:
 	if user == "Guest":
 		frappe.throw(_("Sign in to see your member portal."), frappe.PermissionError)
 	email = frappe.db.get_value("User", user, "email") or user
-	supporters = frappe.get_all("Mit People Supporter", filters={"email": email}, pluck="name")
+	supporters = frappe.get_all("Mit Peoples Supporter", filters={"email": email}, pluck="name")
 
 	donations, recurring, pledges = [], [], []
 	if supporters:
 		donations = frappe.get_all(
-			"Mit Finances Donation",
+			"Mit Stewardship Donation",
 			filters={"supporter": ["in", supporters]},
 			fields=["name", "donation_date", "amount", "currency", "fund", "missionary"],
 			order_by="donation_date desc",
 			limit_page_length=50,
 		)
 		recurring = frappe.get_all(
-			"Mit Finances Recurring Donation",
+			"Mit Stewardship Recurring Donation",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Active", "Paused"]]},
 			fields=["name", "amount", "currency", "frequency", "status", "next_payment_date", "missionary"],
 		)
 		pledges = frappe.get_all(
-			"Mit Finances Pledge",
+			"Mit Stewardship Pledge",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Promised", "Giving", "Paused"]]},
 			fields=["name", "amount", "currency", "frequency", "status", "missionary"],
 		)
 	applications = frappe.get_all(
-		"Mit Trip Application",
+		"Mit Trips Application",
 		filters={"email": email},
 		fields=["name", "trip", "status", "application_date"],
 		order_by="application_date desc",
@@ -250,7 +250,7 @@ def _missionary_names(names: list[str]) -> dict[str, str]:
 		return {}
 	return dict(
 		frappe.get_all(
-			"Mit People Missionary",
+			"Mit Peoples Missionary",
 			filters={"name": ["in", names]},
 			fields=["name", "missionary_name"],
 			as_list=True,
@@ -268,7 +268,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 	if with_bio:
 		fields.append("bio")
 	rows = frappe.get_all(
-		"Mit Website Missionary Profile Page",
+		"Mit Web App Missionary Profile Page",
 		filters={"is_published": 1},
 		fields=fields,
 		order_by="page_title asc",
@@ -277,7 +277,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 	people = {
 		m.name: m
 		for m in frappe.get_all(
-			"Mit People Missionary",
+			"Mit Peoples Missionary",
 			filters={"name": ["in", [r.missionary for r in rows if r.missionary]]},
 			fields=["name", "missionary_name", "status", "field_country"],
 		)
@@ -307,7 +307,7 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 	if with_description:
 		fields.append("description")
 	rows = frappe.get_all(
-		"Mit Trip",
+		"Mit Trips",
 		filters={
 			"status": ["in", list(UPCOMING_TRIP_STATUSES)],
 			"start_date": [">=", frappe.utils.today()],
@@ -316,7 +316,7 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 		order_by="start_date asc",
 		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Website Portal", "enable_trip_applications"))
+	portal_open = bool(frappe.db.get_single_value("Mit Web App Portal", "enable_trip_applications"))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{
@@ -330,7 +330,7 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 
 def _active_campaigns(limit: int | None = None) -> list[dict]:
 	rows = frappe.get_all(
-		"Mit Website Campaign",
+		"Mit Web App Campaign",
 		filters={"status": "Active"},
 		fields=["name", "campaign_name", "campaign_type", "goal_amount", "amount_raised", "end_date", "missionary"],
 		order_by="end_date asc",
@@ -343,7 +343,7 @@ def _active_campaigns(limit: int | None = None) -> list[dict]:
 def _donation_pages(limit: int | None = None) -> list[dict]:
 	"""Active donation pages with a slug, each with what has been given through it."""
 	rows = frappe.get_all(
-		"Mit Finances Donation Page",
+		"Mit Stewardship Donation Page",
 		filters={"is_active": 1, "slug": ["is", "set"]},
 		fields=["name", "title", "slug", "missionary", "goal_amount", "currency", "allow_recurring"],
 		order_by="title asc",
@@ -352,7 +352,7 @@ def _donation_pages(limit: int | None = None) -> list[dict]:
 	raised = {}
 	if rows:
 		for gift in frappe.get_all(
-			"Mit Finances Donation",
+			"Mit Stewardship Donation",
 			filters={"donation_page": ["in", [r.name for r in rows]]},
 			fields=["donation_page", "amount"],
 		):

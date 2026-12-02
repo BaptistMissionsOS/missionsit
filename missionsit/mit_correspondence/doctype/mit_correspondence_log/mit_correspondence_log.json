@@ -31,7 +31,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Missionary",
-   "options": "Mit People Missionary",
+   "options": "Mit Peoples Missionary",
    "reqd": 1
   },
   {
@@ -69,7 +69,7 @@
    "fieldname": "supporter",
    "fieldtype": "Link",
    "label": "Supporter",
-   "options": "Mit People Supporter"
+   "options": "Mit Peoples Supporter"
   },
   {
    "fieldname": "church",

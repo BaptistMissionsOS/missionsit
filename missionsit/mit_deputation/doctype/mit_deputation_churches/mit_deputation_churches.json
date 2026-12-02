@@ -61,7 +61,7 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit People Organization",
+   "options": "Mit Peoples Organization",
    "in_standard_filter": 1
   },
   {
