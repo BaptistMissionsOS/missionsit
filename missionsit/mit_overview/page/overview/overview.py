@@ -10,10 +10,7 @@ cards and web app counts), what is coming up in the next fortnight, trends, modu
 import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
-INTRO_VERSE = (
-	'"And whatsoever ye do, do it heartily, as to the Lord, '
-	'and not unto men" (Colossians 3:23)'
-)
+INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
 CARDS = [
 	"Supporters",
@@ -144,9 +141,7 @@ def get_prayers() -> dict:
 		fields,
 		order_by="date_answered desc, creation desc",
 	)
-	names = _titles(
-		"Mit Contacts Missionary", "missionary_name", [r.missionary for r in active + answered]
-	)
+	names = _titles("Mit Contacts Missionary", "missionary_name", [r.missionary for r in active + answered])
 
 	def card(row) -> dict:
 		asked = frappe.utils.getdate(row.date_requested or row.creation)
@@ -261,7 +256,9 @@ def get_support() -> dict | None:
 		)
 		return sum((r.amount or 0) * PER_MONTH.get(r.frequency, 0) for r in rows)
 
-	committed = monthly("Mit Stewardship Pledge", "Giving") + monthly("Mit Stewardship Recurring Donation", "Active")
+	committed = monthly("Mit Stewardship Pledge", "Giving") + monthly(
+		"Mit Stewardship Recurring Donation", "Active"
+	)
 	promised = monthly("Mit Stewardship Pledge", "Promised")
 	target = sum(m.full_support_target for m in targeted)
 
@@ -346,7 +343,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 		)
 
 	for t in _list(
-		"Mit Trips", {"status": ["not in", ["Cancelled", "Completed"]], "start_date": window}, ["name", "start_date"]
+		"Mit Trips",
+		{"status": ["not in", ["Cancelled", "Completed"]], "start_date": window},
+		["name", "start_date"],
 	):
 		add(t.start_date, "Trip starts", t.name, t.doctype, t.name, "plane")
 
@@ -355,7 +354,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	)
 	names = _titles("Mit Contacts Missionary", "missionary_name", [f.missionary for f in furloughs])
 	for f in furloughs:
-		add(f.start_date, "Furlough starts", names.get(f.missionary, f.missionary), f.doctype, f.name, "house")
+		add(
+			f.start_date, "Furlough starts", names.get(f.missionary, f.missionary), f.doctype, f.name, "house"
+		)
 
 	for c in _list(
 		"Mit Correspondence Email Campaign",
@@ -393,9 +394,11 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 
 
 def _card_title(kind: str, name: str) -> str:
-	return frappe._("Send {0} a birthday card").format(name) if kind == "Birthday" else frappe._(
-		"Send {0} an anniversary card"
-	).format(name)
+	return (
+		frappe._("Send {0} a birthday card").format(name)
+		if kind == "Birthday"
+		else frappe._("Send {0} an anniversary card").format(name)
+	)
 
 
 def _planned_cards(supporters: list[str], today, until) -> set[tuple[str, str]]:
@@ -522,7 +525,11 @@ TRENDS_MENU = [
 		"label": "Trips",
 		"views": [
 			{"key": "status", "label": "Trips by status", "total": "trips"},
-			{"key": "month", "label": "Trips starting each month", "total": "trips starting in these 12 months"},
+			{
+				"key": "month",
+				"label": "Trips starting each month",
+				"total": "trips starting in these 12 months",
+			},
 			{"key": "applications", "label": "Applications by status", "total": "trip applications"},
 		],
 	},
@@ -541,7 +548,11 @@ def get_trend(subject: str, view: str) -> dict:
 			"Mit Stewardship Donation", "fund", "amount", money=True, filters=_last_year("donation_date")
 		),
 		("donations", "method"): lambda: _group(
-			"Mit Stewardship Donation", "payment_method", "amount", money=True, filters=_last_year("donation_date")
+			"Mit Stewardship Donation",
+			"payment_method",
+			"amount",
+			money=True,
+			filters=_last_year("donation_date"),
 		),
 		("donations", "givers"): _givers_by_month,
 		("pledges", "monthly"): _pledges_monthly_by_status,
@@ -649,7 +660,9 @@ def _givers_by_month() -> dict:
 	"""Distinct supporters who gave in each of the last twelve months."""
 	months = _last_months()
 	rows = _list(
-		"Mit Stewardship Donation", {"donation_date": [">=", months[0]]}, ["name", "donation_date", "supporter"]
+		"Mit Stewardship Donation",
+		{"donation_date": [">=", months[0]]},
+		["name", "donation_date", "supporter"],
 	)
 	seen = [set() for _ in months]
 	index = {(m.year, m.month): i for i, m in enumerate(months)}
@@ -690,7 +703,10 @@ def _trips_by_month() -> dict:
 	months = _month_keys(frappe.utils.add_months(today, -6), TREND_MONTHS)
 	rows = _list(
 		"Mit Trips",
-		{"start_date": ["between", [months[0], frappe.utils.add_months(months[-1], 1)]], "status": ["!=", "Cancelled"]},
+		{
+			"start_date": ["between", [months[0], frappe.utils.add_months(months[-1], 1)]],
+			"status": ["!=", "Cancelled"],
+		},
 		["name", "start_date"],
 	)
 	return _trend(_month_labels(months), _by_month(rows, "start_date", months))

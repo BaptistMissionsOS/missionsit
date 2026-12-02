@@ -28,7 +28,8 @@ def get_home() -> dict:
 		"title": portal.portal_title or _("Missions"),
 		"can_edit": frappe.has_permission(PORTAL, "write"),
 		"switches": [
-			{"field": field, "label": _(label), "on": bool(portal.get(field))} for field, label in SWITCHES.items()
+			{"field": field, "label": _(label), "on": bool(portal.get(field))}
+			for field, label in SWITCHES.items()
 		],
 		"published": _published_counts(),
 		"checklist": _checklist(),
@@ -106,7 +107,9 @@ def _checklist() -> list[dict]:
 		)
 	)
 	without_profile = [
-		m for m in frappe.get_list("Mit Contacts Missionary", pluck="name", limit_page_length=0) if m not in profiled
+		m
+		for m in frappe.get_list("Mit Contacts Missionary", pluck="name", limit_page_length=0)
+		if m not in profiled
 	]
 	items = [
 		{
@@ -117,7 +120,9 @@ def _checklist() -> list[dict]:
 		},
 		{
 			"label": _("Published profiles without a photo"),
-			"count": _count("Mit Web App Missionary Profile Page", {"is_published": 1, "profile_image": ["is", "not set"]}),
+			"count": _count(
+				"Mit Web App Missionary Profile Page", {"is_published": 1, "profile_image": ["is", "not set"]}
+			),
 			"doctype": "Mit Web App Missionary Profile Page",
 			"filters": {"is_published": 1, "profile_image": ["is", "not set"]},
 		},

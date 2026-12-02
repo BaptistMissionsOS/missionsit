@@ -1,0 +1,18 @@
+{
+ "content": null,
+ "creation": "2026-12-02 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "mail",
+ "idx": 0,
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "correspondence",
+ "owner": "Administrator",
+ "page_name": "correspondence",
+ "roles": [],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "Correspondence"
+}

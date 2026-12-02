@@ -128,6 +128,10 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 
 `bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving and trip applications on or off, and see what is still missing before it looks finished.
 
+## 🏠 Module homes
+
+Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/prayer-wall` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all thirteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. Overview and Web App keep their own islands.
+
 ## ⚙️ Stripe setup
 
 1. Open **Payment Gateway Account** and create one with `payment_gateway` set to **Stripe**, `is_default` checked, and your Stripe keys.
