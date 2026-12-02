@@ -153,8 +153,8 @@ def load_sample_data() -> None:
 
 
 def _ensure_organization() -> str:
-	if not frappe.db.exists("Mit Peoples Organization", _ORG["organization_name"]):
-		frappe.get_doc({"doctype": "Mit Peoples Organization", **_ORG}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Mit Contacts Organization", _ORG["organization_name"]):
+		frappe.get_doc({"doctype": "Mit Contacts Organization", **_ORG}).insert(ignore_permissions=True)
 	return _ORG["organization_name"]
 
 
@@ -167,10 +167,10 @@ def _ensure_churches(org: str) -> None:
 
 def _ensure_missionaries(org: str) -> None:
 	for m in _MISSIONARIES:
-		if frappe.db.exists("Mit Peoples Missionary", m["missionary_name"]):
+		if frappe.db.exists("Mit Contacts Missionary", m["missionary_name"]):
 			continue
 		data = {**m, "sending_church": _church_name(m["sending_church"])}
-		frappe.get_doc({"doctype": "Mit Peoples Missionary", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Mit Contacts Missionary", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
 
 
 def _church_name(church_name: str) -> str | None:
@@ -180,11 +180,11 @@ def _church_name(church_name: str) -> str | None:
 
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
-		if frappe.db.exists("Mit Peoples Supporter", full):
+		if frappe.db.exists("Mit Contacts Supporter", full):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Peoples Supporter",
+				"doctype": "Mit Contacts Supporter",
 				"full_name": full,
 				"first_name": first,
 				"last_name": last,
@@ -333,16 +333,16 @@ def _ensure_occasions() -> None:
 	"""Give supporters birthdays and anniversaries that fall a set number of days from today.
 	Only fills dates that are empty, so a real date someone entered is never changed."""
 	for full, birthday, anniversary in _OCCASIONS:
-		if not frappe.db.exists("Mit Peoples Supporter", full):
+		if not frappe.db.exists("Mit Contacts Supporter", full):
 			continue
-		current = frappe.db.get_value("Mit Peoples Supporter", full, ["birthday", "anniversary"], as_dict=True)
+		current = frappe.db.get_value("Mit Contacts Supporter", full, ["birthday", "anniversary"], as_dict=True)
 		values = {}
 		if birthday is not None and not current.birthday:
 			values["birthday"] = add_months(add_days(today(), birthday), -12 * 45)
 		if anniversary is not None and not current.anniversary:
 			values["anniversary"] = add_months(add_days(today(), anniversary), -12 * 20)
 		if values:
-			frappe.db.set_value("Mit Peoples Supporter", full, values, update_modified=False)
+			frappe.db.set_value("Mit Contacts Supporter", full, values, update_modified=False)
 
 
 def _ensure_church_visits() -> None:

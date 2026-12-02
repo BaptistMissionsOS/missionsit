@@ -43,14 +43,14 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Peoples Missionary",
+   "options": "Mit Contacts Missionary",
    "in_standard_filter": 1
   },
   {
    "fieldname": "supporter_group",
    "fieldtype": "Link",
    "label": "Supporter Group",
-   "options": "Mit Peoples Supporter Group"
+   "options": "Mit Contacts Supporter Group"
   },
   {
    "fieldname": "column_break_1",

@@ -39,7 +39,7 @@
    "fieldname": "supporter",
    "fieldtype": "Link",
    "label": "Supporter",
-   "options": "Mit Peoples Supporter",
+   "options": "Mit Contacts Supporter",
    "description": "Link to an existing Supporter, or leave blank and use the name fields."
   },
   {

@@ -42,14 +42,14 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Peoples Missionary",
+   "options": "Mit Contacts Missionary",
    "in_standard_filter": 1
   },
   {
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Peoples Organization",
+   "options": "Mit Contacts Organization",
    "in_standard_filter": 1
   },
   {

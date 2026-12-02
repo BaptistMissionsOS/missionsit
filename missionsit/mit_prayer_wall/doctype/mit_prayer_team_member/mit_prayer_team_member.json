@@ -16,7 +16,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Supporter",
-   "options": "Mit Peoples Supporter"
+   "options": "Mit Contacts Supporter"
   },
   {
    "fieldname": "user",

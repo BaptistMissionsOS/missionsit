@@ -145,7 +145,7 @@ def get_prayers() -> dict:
 		order_by="date_answered desc, creation desc",
 	)
 	names = _titles(
-		"Mit Peoples Missionary", "missionary_name", [r.missionary for r in active + answered]
+		"Mit Contacts Missionary", "missionary_name", [r.missionary for r in active + answered]
 	)
 
 	def card(row) -> dict:
@@ -241,7 +241,7 @@ def get_support() -> dict | None:
 	records with no link between them, so there is nothing to match them on.
 	"""
 	missionaries = frappe.get_list(
-		"Mit Peoples Missionary",
+		"Mit Contacts Missionary",
 		fields=["name", "missionary_name", "full_support_target", "currency"],
 		limit_page_length=0,
 	)
@@ -353,7 +353,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	furloughs = _list(
 		"Mit Furlough", {"status": "Planned", "start_date": window}, ["name", "start_date", "missionary"]
 	)
-	names = _titles("Mit Peoples Missionary", "missionary_name", [f.missionary for f in furloughs])
+	names = _titles("Mit Contacts Missionary", "missionary_name", [f.missionary for f in furloughs])
 	for f in furloughs:
 		add(f.start_date, "Furlough starts", names.get(f.missionary, f.missionary), f.doctype, f.name, "house")
 
@@ -366,7 +366,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 
 	occasions = []
 	for s in _list(
-		"Mit Peoples Supporter",
+		"Mit Contacts Supporter",
 		{"status": "Active"},
 		["name", "full_name", "birthday", "anniversary"],
 		or_filters={"birthday": ["is", "set"], "anniversary": ["is", "set"]},
@@ -431,7 +431,7 @@ def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	date = frappe.utils.getdate(date)
 	today = frappe.utils.getdate()
 
-	if doctype == "Mit Peoples Supporter" and kind in ("Birthday", "Anniversary"):
+	if doctype == "Mit Contacts Supporter" and kind in ("Birthday", "Anniversary"):
 		supporter = frappe.get_doc(doctype, name)
 		supporter.check_permission("read")
 		task = frappe.get_doc(

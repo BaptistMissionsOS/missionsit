@@ -4,7 +4,7 @@
 frappe.ui.form.on("Mit Correspondence Ministry Task", {
 	supporter(frm) {
 		if (frm.doc.supporter && !frm.doc.missionary) {
-			frappe.db.get_value("Mit Peoples Supporter", frm.doc.supporter, "missionary").then(({ message }) => {
+			frappe.db.get_value("Mit Contacts Supporter", frm.doc.supporter, "missionary").then(({ message }) => {
 				if (message && message.missionary) {
 					frm.set_value("missionary", message.missionary);
 				}
