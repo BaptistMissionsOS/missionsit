@@ -22,6 +22,8 @@ DONATION = "Mit Stewardship Donation"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 TRIP = "Mit Trips"
 APPLICATION = "Mit Trips Application"
+PRAYER = "Mit Prayer Request"
+LISTING = "Mit Marketplace Listing"
 SWITCH_API = "missionsit.mit_web_app.page.web_app.web_app.set_switch"
 
 URL = "/missions"
@@ -31,6 +33,14 @@ SWITCHES = {
 	"enable_signups": ("Member signups", "Visitors can make an account and use the member portal."),
 	"enable_donations": ("Online giving", "Gift pages and campaigns take gifts by card."),
 	"enable_trip_applications": ("Trip applications", "Open trips take applications from the web app."),
+	"enable_prayer_requests": (
+		"Prayer requests",
+		"Visitors can ask for prayer on the Prayer Wall. Each request waits for review.",
+	),
+	"enable_marketplace_posts": (
+		"Marketplace posts",
+		"Visitors can post a free resource for missionaries. Each post waits for review.",
+	),
 }
 
 APPLICATION_TONE = {
@@ -120,6 +130,18 @@ def get_home() -> dict:
 				APPLICATION,
 				{"status": ["in", ["Submitted", "Under Review"]]},
 				"file-check",
+			),
+			mh.attention(
+				_("Prayer requests to review for the wall"),
+				PRAYER,
+				{"wall_status": "Waiting for review"},
+				"hand-heart",
+			),
+			mh.attention(
+				_("Marketplace posts to review"),
+				LISTING,
+				{"status": "Pending Review"},
+				"store",
 			),
 		],
 		sections=[
