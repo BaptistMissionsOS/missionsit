@@ -39,7 +39,7 @@ class MitFinancesRecurringDonation(Document):
 def advance_due_recurring_donations():
 	"""Scheduled daily job: nudge Recurring Donations whose next_payment_date has passed."""
 	due = frappe.get_all(
-		"Recurring Donation",
+		"Mit Finances Recurring Donation",
 		filters={"status": "Active", "next_payment_date": ["<=", today()]},
 		pluck="name",
 	)
@@ -50,6 +50,8 @@ def advance_due_recurring_donations():
 
 def get_permission_query_conditions(user: str) -> str:
 	"""Limit Missionary role users to recurring donations for their own missionary."""
+	if "System Manager" in frappe.get_roles(user):
+		return ""
 	if "Missionary" not in frappe.get_roles(user):
 		return ""
 	missionary = frappe.db.get_value("Mit People Missionary", {"user": user}, "name")
