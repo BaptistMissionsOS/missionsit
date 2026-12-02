@@ -67,7 +67,7 @@
 ### Marketplace
 - Listings posted by churches, organizations and missionaries — ministry opportunities, resources, short-term housing — with map location and host church
 
-### Finances
+### Stewardship
 - Funds, pledges, donations and recurring donations tied together so a pledge's balance updates whenever a gift comes in
 - Expense tracking by category and financial period
 - Budgets and a general ledger view for the missionary's own bookkeeping
@@ -131,7 +131,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 ## ⚙️ Stripe setup
 
 1. Open **Payment Gateway Account** and create one with `payment_gateway` set to **Stripe**, `is_default` checked, and your Stripe keys.
-2. Create a **Mit Finances Donation Page**, set a slug, pick the missionary and fund, and tick **Allow recurring** if you want monthly gifts.
+2. Create a **Mit Stewardship Donation Page**, set a slug, pick the missionary and fund, and tick **Allow recurring** if you want monthly gifts.
 3. Share the public link `/donate/<slug>`.
 
 ## 🆘 Support
@@ -162,7 +162,7 @@ bench --site test.localhost run-tests --app missionsit
 
 ### DocType naming
 
-Every app DocType is prefixed with its module (`Mit <Module> <Name>`), matching the convention used by `mit_website`. This keeps MissionsIT from shadowing a DocType owned by another app, and makes it clear from any DocType name which module owns it. When you add a new DocType, follow the same pattern.
+Every app DocType is prefixed with its module (`Mit <Module> <Name>`), matching the convention used by `mit_web_app`. This keeps MissionsIT from shadowing a DocType owned by another app, and makes it clear from any DocType name which module owns it. When you add a new DocType, follow the same pattern.
 
 ### Managing app data
 

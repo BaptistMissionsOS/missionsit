@@ -1,15 +1,15 @@
 Mit Correspondence
 Mit Deputation
 Mit Directory
-Mit Finances
+Mit Stewardship
 Mit Furlough
-Mit Help
+Mit Helps
 Mit Marketplace
-Mit Ministries
-Mit People
-Mit Prayers
-Mit Setup
-Mit Summary
+Mit Outreach
+Mit Peoples
+Mit Prayer Wall
+Mit Configs
+Mit Overview
 Mit Tentmaker
-Mit Trip
-Mit Website
+Mit Trips
+Mit Web App

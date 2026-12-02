@@ -153,8 +153,8 @@ def load_sample_data() -> None:
 
 
 def _ensure_organization() -> str:
-	if not frappe.db.exists("Mit People Organization", _ORG["organization_name"]):
-		frappe.get_doc({"doctype": "Mit People Organization", **_ORG}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Mit Peoples Organization", _ORG["organization_name"]):
+		frappe.get_doc({"doctype": "Mit Peoples Organization", **_ORG}).insert(ignore_permissions=True)
 	return _ORG["organization_name"]
 
 
@@ -167,10 +167,10 @@ def _ensure_churches(org: str) -> None:
 
 def _ensure_missionaries(org: str) -> None:
 	for m in _MISSIONARIES:
-		if frappe.db.exists("Mit People Missionary", m["missionary_name"]):
+		if frappe.db.exists("Mit Peoples Missionary", m["missionary_name"]):
 			continue
 		data = {**m, "sending_church": _church_name(m["sending_church"])}
-		frappe.get_doc({"doctype": "Mit People Missionary", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Mit Peoples Missionary", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
 
 
 def _church_name(church_name: str) -> str | None:
@@ -180,11 +180,11 @@ def _church_name(church_name: str) -> str | None:
 
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
-		if frappe.db.exists("Mit People Supporter", full):
+		if frappe.db.exists("Mit Peoples Supporter", full):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit People Supporter",
+				"doctype": "Mit Peoples Supporter",
 				"full_name": full,
 				"first_name": first,
 				"last_name": last,
@@ -200,11 +200,11 @@ def _ensure_pledges() -> None:
 	for full, _f, _l, missionary, _s, amount in _SUPPORTERS:
 		if amount is None:
 			continue
-		if frappe.db.exists("Mit Finances Pledge", {"supporter": full, "missionary": missionary}):
+		if frappe.db.exists("Mit Stewardship Pledge", {"supporter": full, "missionary": missionary}):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Finances Pledge",
+				"doctype": "Mit Stewardship Pledge",
 				"supporter": full,
 				"missionary": missionary,
 				"fund": "General Support",
@@ -220,11 +220,11 @@ def _ensure_recurring_donations() -> None:
 	recurring_from = ("Lydia of Thyatira", "Aquila ben Pontus", "Cornelius Centurion")
 	for full in recurring_from:
 		row = next(r for r in _SUPPORTERS if r[0] == full)
-		if frappe.db.exists("Mit Finances Recurring Donation", {"supporter": full}):
+		if frappe.db.exists("Mit Stewardship Recurring Donation", {"supporter": full}):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Finances Recurring Donation",
+				"doctype": "Mit Stewardship Recurring Donation",
 				"supporter": full,
 				"missionary": row[3],
 				"fund": "General Support",
@@ -244,11 +244,11 @@ def _ensure_donations() -> None:
 	for full, _f, _l, missionary, _s, amount in givers:
 		for i, offset in enumerate(offsets[:3 if amount < 100 else 4]):
 			ref = f"{full}-{offset}"
-			if frappe.db.exists("Mit Finances Donation", {"reference": ref}):
+			if frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
 				continue
 			frappe.get_doc(
 				{
-					"doctype": "Mit Finances Donation",
+					"doctype": "Mit Stewardship Donation",
 					"supporter": full,
 					"missionary": missionary,
 					"fund": "General Support",
@@ -262,11 +262,11 @@ def _ensure_donations() -> None:
 
 def _ensure_trips() -> None:
 	for t in _TRIPS:
-		if frappe.db.exists("Mit Trip", t["trip_name"]):
+		if frappe.db.exists("Mit Trips", t["trip_name"]):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Trip",
+				"doctype": "Mit Trips",
 				"trip_name": t["trip_name"],
 				"status": t["status"],
 				"destination": t["destination"],
@@ -280,11 +280,11 @@ def _ensure_trips() -> None:
 
 def _ensure_trip_applications() -> None:
 	for name, email, trip, status in _APPLICANTS:
-		if frappe.db.exists("Mit Trip Application", {"applicant_name": name, "trip": trip}):
+		if frappe.db.exists("Mit Trips Application", {"applicant_name": name, "trip": trip}):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Trip Application",
+				"doctype": "Mit Trips Application",
 				"trip": trip,
 				"applicant_name": name,
 				"email": email,
@@ -333,16 +333,16 @@ def _ensure_occasions() -> None:
 	"""Give supporters birthdays and anniversaries that fall a set number of days from today.
 	Only fills dates that are empty, so a real date someone entered is never changed."""
 	for full, birthday, anniversary in _OCCASIONS:
-		if not frappe.db.exists("Mit People Supporter", full):
+		if not frappe.db.exists("Mit Peoples Supporter", full):
 			continue
-		current = frappe.db.get_value("Mit People Supporter", full, ["birthday", "anniversary"], as_dict=True)
+		current = frappe.db.get_value("Mit Peoples Supporter", full, ["birthday", "anniversary"], as_dict=True)
 		values = {}
 		if birthday is not None and not current.birthday:
 			values["birthday"] = add_months(add_days(today(), birthday), -12 * 45)
 		if anniversary is not None and not current.anniversary:
 			values["anniversary"] = add_months(add_days(today(), anniversary), -12 * 20)
 		if values:
-			frappe.db.set_value("Mit People Supporter", full, values, update_modified=False)
+			frappe.db.set_value("Mit Peoples Supporter", full, values, update_modified=False)
 
 
 def _ensure_church_visits() -> None:

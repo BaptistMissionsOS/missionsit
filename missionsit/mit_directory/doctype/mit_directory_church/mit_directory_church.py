@@ -40,7 +40,7 @@ class MitDirectoryChurch(Document):
 
 def _missionary_for(user):
 	return frappe.db.get_value(
-		"Mit People Missionary",
+		"Mit Peoples Missionary",
 		{"user": user},
 		["name", "status", "support_model", "is_verified", "sending_church"],
 		as_dict=True,
@@ -58,7 +58,7 @@ def own_church_names(user):
 	if missionary.sending_church:
 		names.add(missionary.sending_church)
 	for project in frappe.get_all(
-		"Mit Ministries Project",
+		"Mit Outreach Project",
 		filters={"missionary": missionary.name, "project_type": "Church Plant"},
 		fields=["church"],
 	):
