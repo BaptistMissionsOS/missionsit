@@ -126,7 +126,21 @@ The Church Directory map draws a MapLibre GL vector style under Leaflet. It uses
 bench --site your-site.localhost set-config missions_map_style "https://tiles.example.org/styles/positron/style.json"
 ```
 
-`bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving and trip applications on or off, and see what is still missing before it looks finished.
+`bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests and Marketplace posts on or off, and see what is still missing before it looks finished.
+
+The web app's pages:
+
+- **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests.
+- **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count on each. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
+- **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
+- **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
+- **Give**: gift pages and campaigns, each linked to the missionary's profile.
+
+To try the web app with sample missionaries, prayer requests, listings and gift pages, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
+
+```bash
+bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
+```
 
 ## 🏠 Module homes
 
