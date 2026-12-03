@@ -5,15 +5,12 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AccountMenu from './AccountMenu.vue'
 import { site } from '@/data'
+import { HOME, WEBSITE } from '@/layouts/navigation'
 import { links } from '@/utils'
 
-const nav = [
-  { label: 'Missionaries', to: '/missionaries' },
-  { label: 'Prayer Wall', to: '/prayer-wall' },
-  { label: 'Church Directory', to: '/directory' },
-  { label: 'Marketplace', to: '/marketplace' },
-  { label: 'Give', to: '/give' },
-]
+// The site's title is the way home, so the menu starts with Missionaries. On a phone the
+// tab bar takes over from this bar (see AppShell.vue); on a tablet it folds into a menu.
+const nav = WEBSITE.filter((item) => item !== HOME)
 const open = ref(false)
 const route = useRoute()
 watch(() => route.fullPath, () => (open.value = false))
@@ -32,8 +29,8 @@ watch(() => route.fullPath, () => (open.value = false))
       <nav class="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Main">
         <RouterLink
           v-for="item in nav.slice(0, -1)"
-          :key="item.to"
-          :to="item.to"
+          :key="item.key"
+          :to="item.route"
           class="whitespace-nowrap rounded-3 px-2.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink xl:px-3"
           active-class="!text-airmail"
         >
@@ -71,8 +68,8 @@ watch(() => route.fullPath, () => (open.value = false))
     <nav v-if="open" id="mobile-nav" class="page border-t border-ink/10 py-2 lg:hidden" aria-label="Main">
       <RouterLink
         v-for="item in nav"
-        :key="item.to"
-        :to="item.to"
+        :key="item.key"
+        :to="item.route"
         class="block rounded-3 px-2 py-3 text-base font-medium"
         active-class="text-airmail"
       >

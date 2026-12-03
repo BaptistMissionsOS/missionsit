@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createResource } from 'frappe-ui'
 import { portalModules } from '@/data'
+import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
 
 const props = defineProps({ module: { type: String, required: true } })
@@ -14,6 +15,7 @@ const route = useRoute()
 const router = useRouter()
 
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
+usePageTitle(() => mod.value?.title)
 const doctype = computed(() => {
   const types = mod.value?.doctypes || []
   return types.find((d) => d.doctype === route.query.type)?.doctype || types[0]?.doctype
@@ -48,6 +50,11 @@ function pick(dt) {
   router.replace({ query: { type: dt } })
 }
 const titleOf = (row) => row[records.data?.title_field] || row.name
+const cell = (c, row) => (c.fieldtype === 'Date' ? day(row[c.fieldname]) : row[c.fieldname] ?? '')
+const recordPath = (row) => `/portal/${props.module}/${encodeURIComponent(doctype.value)}/${encodeURIComponent(row.name)}`
+// On a phone a record's columns share one line under its name.
+const summary = (row) =>
+  [...(records.data?.columns || []).map((c) => cell(c, row)), `updated ${day(row.modified)}`].filter((v) => v !== '').join(' · ')
 </script>
 
 <template>
@@ -82,7 +89,19 @@ const titleOf = (row) => row[records.data?.title_field] || row.name
       </label>
 
       <p v-if="records.error" class="mt-6 text-[#C33A3A]">{{ records.error.messages?.[0] || records.error.message }}</p>
-      <div v-else class="mt-4 overflow-x-auto">
+      <div v-else class="mt-4">
+        <ul class="md:hidden">
+          <li v-for="row in rows" :key="row.name" class="border-b border-ink/10">
+            <RouterLink :to="recordPath(row)" class="flex min-h-14 items-center gap-3 py-3">
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold text-ink">{{ titleOf(row) }}</span>
+                <span class="block truncate text-sm text-ink-soft">{{ summary(row) }}</span>
+              </span>
+              <span class="lucide-chevron-right size-4 shrink-0 text-ink-soft" aria-hidden="true" />
+            </RouterLink>
+          </li>
+        </ul>
+        <div class="hidden overflow-x-auto md:block">
         <table class="w-full min-w-[32rem] text-left text-sm">
           <thead class="border-b border-ink/10 text-ink-soft">
             <tr>
@@ -96,20 +115,21 @@ const titleOf = (row) => row[records.data?.title_field] || row.name
               v-for="row in rows"
               :key="row.name"
               class="cursor-pointer border-b border-ink/10 hover:bg-mist"
-              @click="router.push(`/portal/${module}/${encodeURIComponent(doctype)}/${encodeURIComponent(row.name)}`)"
+              @click="router.push(recordPath(row))"
             >
               <td class="py-3 pr-4">
-                <RouterLink :to="`/portal/${module}/${encodeURIComponent(doctype)}/${encodeURIComponent(row.name)}`" class="font-semibold text-ink hover:text-airmail" @click.stop>
+                <RouterLink :to="recordPath(row)" class="font-semibold text-ink hover:text-airmail" @click.stop>
                   {{ titleOf(row) }}
                 </RouterLink>
               </td>
               <td v-for="c in records.data?.columns || []" :key="c.fieldname" class="py-3 pr-4 text-ink-soft">
-                {{ c.fieldtype === 'Date' ? day(row[c.fieldname]) : row[c.fieldname] ?? '' }}
+                {{ cell(c, row) }}
               </td>
               <td class="py-3 text-right tabular-nums text-ink-soft">{{ day(row.modified) }}</td>
             </tr>
           </tbody>
         </table>
+        </div>
         <p v-if="!records.loading && !rows.length" class="py-8 text-ink-soft">
           {{ search ? 'Nothing matches that name.' : 'Nothing here yet.' }}
         </p>

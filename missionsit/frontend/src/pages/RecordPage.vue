@@ -7,6 +7,7 @@ import { computed } from 'vue'
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
 import { portalModules } from '@/data'
+import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
 
 const props = defineProps({
@@ -21,17 +22,19 @@ const record = createResource({
   auto: true,
 })
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
+usePageTitle(() => record.data?.title)
 const RICH = ['Text Editor', 'HTML Editor']
 </script>
 
 <template>
   <div>
-    <RouterLink :to="{ path: `/portal/${module}`, query: { type: doctype } }" class="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
+    <!-- On a phone the header has the back button. -->
+    <RouterLink :to="{ path: `/portal/${module}`, query: { type: doctype } }" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
       <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ mod?.title || 'Back' }}
     </RouterLink>
 
     <PageState :resource="record" v-slot="{ data }">
-      <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
+      <div class="flex flex-wrap items-start md:mt-4 justify-between gap-4">
         <div>
           <h1 class="heading t-h1">{{ data.title }}</h1>
           <p class="mt-1 text-sm text-ink-soft">{{ data.name }}, updated {{ day(data.modified) }}</p>

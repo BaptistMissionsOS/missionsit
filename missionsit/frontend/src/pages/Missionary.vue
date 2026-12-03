@@ -7,6 +7,7 @@ import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
 import { pageResource, site } from '@/data'
+import { usePageTitle } from '@/layouts/pageTitle'
 import { day, links } from '@/utils'
 
 const props = defineProps({ slug: { type: String, required: true } })
@@ -17,14 +18,16 @@ watch(
   (slug) => res.submit({ slug }),
 )
 const profile = computed(() => res.data?.profile)
+usePageTitle(() => profile.value?.display_name)
 const first = computed(() => profile.value?.display_name.split(' ')[0] || '')
 const praying = computed(() => (res.data?.prayers || []).filter((r) => !r.answered))
 const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answered))
 </script>
 
 <template>
-  <div class="page pt-10">
-    <RouterLink to="/missionaries" class="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
+  <div class="page pt-2 md:pt-10">
+    <!-- On a phone the header has the back button. -->
+    <RouterLink to="/missionaries" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
       <span class="lucide-chevron-left size-4" aria-hidden="true" />All missionaries
     </RouterLink>
 

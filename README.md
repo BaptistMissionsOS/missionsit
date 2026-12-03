@@ -135,6 +135,9 @@ The web app's pages:
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.
+- **Member Portal**: a signed-in member's gifts, monthly giving, trip applications and upcoming trips. Under **Your work**, a read-only list for each desk module their account can open.
+
+On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`.
 
 To try the web app with sample missionaries, prayer requests, listings and gift pages, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
 
