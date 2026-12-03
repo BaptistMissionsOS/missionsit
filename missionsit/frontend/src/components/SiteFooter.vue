@@ -15,7 +15,9 @@ import { site } from '@/data'
       </div>
       <nav aria-label="Footer" class="grid content-start gap-2 text-sm">
         <RouterLink to="/missionaries" class="hover:text-white">Missionaries</RouterLink>
+        <RouterLink to="/prayer-wall" class="hover:text-white">Prayer Wall</RouterLink>
         <RouterLink to="/directory" class="hover:text-white">Church Directory</RouterLink>
+        <RouterLink to="/marketplace" class="hover:text-white">Marketplace</RouterLink>
         <RouterLink to="/give" class="hover:text-white">Give</RouterLink>
         <RouterLink to="/portal" class="hover:text-white">Member Portal</RouterLink>
       </nav>

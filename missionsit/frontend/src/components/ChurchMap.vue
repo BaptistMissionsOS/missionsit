@@ -22,6 +22,8 @@ const props = defineProps({
 const el = ref(null)
 let map = null
 let clusters = null
+// Each church's marker, so the page can bring one into view (see focus below).
+let markers = new Map()
 
 // A small dot for one church, drawn in CSS so there are no marker images to serve.
 const pin = L.divIcon({ className: 'church-pin', iconSize: [12, 12], iconAnchor: [6, 6] })
@@ -40,20 +42,23 @@ function clusterIcon(cluster) {
 function draw() {
   if (!map) return
   clusters?.remove()
+  markers = new Map()
   if (!props.clustered) {
     // Every church as a dot on one canvas, which keeps seventeen thousand of them quick.
     const renderer = L.canvas({ padding: 0.5 })
     clusters = L.layerGroup(
-      props.churches.map((c) =>
-        L.circleMarker([c.lat, c.lng], {
+      props.churches.map((c) => {
+        const marker = L.circleMarker([c.lat, c.lng], {
           renderer,
           radius: 4,
           weight: 1,
           color: '#FFFFFF',
           fillColor: '#2D4E9C',
           fillOpacity: 1,
-        }).bindTooltip(c.name, { direction: 'top', offset: [0, -4] }),
-      ),
+        }).bindTooltip(c.name, { direction: 'top', offset: [0, -4] })
+        markers.set(c, marker)
+        return marker
+      }),
     ).addTo(map)
     return
   }
@@ -78,12 +83,14 @@ function draw() {
     map.flyTo(cluster.getLatLng(), Math.min(max, zoom + 5, Math.max(zoom + 2, fit)), { duration: 0.6 })
   })
   clusters.addLayers(
-    props.churches.map((c) =>
-      L.marker([c.lat, c.lng], { icon: pin, title: c.name, alt: c.name, keyboard: false }).bindTooltip(c.name, {
+    props.churches.map((c) => {
+      const marker = L.marker([c.lat, c.lng], { icon: pin, title: c.name, alt: c.name, keyboard: false }).bindTooltip(c.name, {
         direction: 'top',
         offset: [0, -6],
-      }),
-    ),
+      })
+      markers.set(c, marker)
+      return marker
+    }),
   )
   map.addLayer(clusters)
   // Churches across the world: show the whole world; otherwise frame where they are.
@@ -193,12 +200,36 @@ onMounted(() => {
   })
   resize.observe(el.value)
 })
+// Fly to one church and show its name: close enough to see the streets around it, and out of
+// any cluster it would otherwise be folded into.
+function focus(church) {
+  const marker = markers.get(church)
+  if (!map || !marker) return
+  map.once('moveend', () => {
+    if (clusters?.zoomToShowLayer) clusters.zoomToShowLayer(marker, () => marker.openTooltip())
+    else marker.openTooltip()
+  })
+  map.flyTo([church.lat, church.lng], Math.max(map.getZoom(), 14), { duration: 0.8 })
+}
+
+// Fly to a place, such as where the visitor is, to see the churches around it.
+function flyTo(lat, lng, zoom = 10) {
+  map?.flyTo([lat, lng], zoom, { duration: 0.8 })
+}
+
+defineExpose({ focus, flyTo })
+
 watch(() => props.churches, draw)
 // The site settings may arrive after the map is drawn.
 watch(() => site.data?.map_style, setBase)
 onBeforeUnmount(() => {
   resize?.disconnect()
-  map?.remove()
+  if (!map) return
+  // Leaflet ends a zoom animation on a timer that outlives map.remove(); leaving the page
+  // mid-zoom (the Home preview zooms as it opens) would then throw. Mark the zoom as done first.
+  map.stop()
+  map._animatingZoom = false
+  map.remove()
 })
 </script>
 

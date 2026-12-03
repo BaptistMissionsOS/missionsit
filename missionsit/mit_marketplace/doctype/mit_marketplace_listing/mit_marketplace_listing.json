@@ -12,6 +12,7 @@
   "status",
   "church",
   "organization",
+  "offered_by",
   "section_break_2",
   "country",
   "address_line",
@@ -21,13 +22,19 @@
   "postal_code",
   "location",
   "section_break_3",
+  "contact_name",
   "schedule",
   "phone",
   "column_break_3",
   "email",
   "website",
   "description",
-  "notes"
+  "notes",
+  "section_break_web",
+  "from_web",
+  "column_break_web",
+  "submitter_name",
+  "submitter_email"
  ],
  "fields": [
   {
@@ -50,7 +57,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Listing Type",
-   "options": "Food Pantry\nDonation Center\nCampground\nOther Resource",
+   "options": "Housing\nVehicle\nMedical Care\nCounseling\nRetreat\nBooks and Media\nSupplies\nFood Pantry\nDonation Center\nCampground\nOther Resource",
    "reqd": 1
   },
   {
@@ -64,7 +71,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Active\nClosed\nUnknown"
+   "options": "Active\nClosed\nUnknown\nPending Review"
   },
   {
    "fieldname": "church",
@@ -78,6 +85,12 @@
    "fieldtype": "Link",
    "label": "Organization",
    "options": "Mit Contacts Organization"
+  },
+  {
+   "description": "Shown on the listing: the church, business or family offering it.",
+   "fieldname": "offered_by",
+   "fieldtype": "Data",
+   "label": "Offered By"
   },
   {
    "fieldname": "section_break_2",
@@ -127,6 +140,11 @@
    "label": "Details"
   },
   {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
    "fieldname": "schedule",
    "fieldtype": "Small Text",
    "label": "Schedule / Availability"
@@ -162,10 +180,40 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "collapsible": 0,
+   "depends_on": "from_web",
+   "fieldname": "section_break_web",
+   "fieldtype": "Section Break",
+   "label": "Sent from the Web App"
+  },
+  {
+   "default": "0",
+   "fieldname": "from_web",
+   "fieldtype": "Check",
+   "label": "Sent from the Web App",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_web",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "submitter_name",
+   "fieldtype": "Data",
+   "label": "Sent By"
+  },
+  {
+   "description": "For the review team. Not shown on the listing.",
+   "fieldname": "submitter_email",
+   "fieldtype": "Data",
+   "label": "Sender Email",
+   "options": "Email"
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Listing",

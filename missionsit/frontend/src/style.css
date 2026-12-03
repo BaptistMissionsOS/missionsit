@@ -70,6 +70,24 @@
   .prose-ink p + p {
     @apply mt-4;
   }
+
+  /* Text fields on the web app's forms. */
+  .field {
+    @apply w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15px] text-ink placeholder:text-ink-soft/60 focus:border-airmail focus:outline-none focus:ring-2 focus:ring-airmail/20;
+  }
+
+  .label {
+    @apply grid gap-1.5 text-sm font-medium text-ink;
+  }
+
+  /* A filter chip: a rounded button that fills when chosen. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-airmail;
+  }
+
+  .chip[aria-pressed='true'] {
+    @apply border-airmail bg-airmail text-white;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

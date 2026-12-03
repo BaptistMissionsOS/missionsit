@@ -15,3 +15,4 @@ missionsit.patches.rename_website_to_web_app
 missionsit.patches.rename_nav_to_unique_names
 missionsit.patches.web_app_home_page
 missionsit.patches.module_home_pages
+missionsit.patches.web_app_visitor_posts

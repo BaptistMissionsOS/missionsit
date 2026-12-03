@@ -12,7 +12,9 @@ const routes = [
     component: () => import('./pages/Missionary.vue'),
     props: true,
   },
+  { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue') },
   { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue') },
+  { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue') },
   { path: '/give', name: 'Give', component: () => import('./pages/Give.vue') },
   {
     path: '/portal',
@@ -31,13 +33,17 @@ const routes = [
   },
   // Trips moved into the Member Portal; keep old links working.
   { path: '/trips', redirect: (to) => ({ path: '/portal/trips', hash: to.hash }) },
+  { path: '/prayer', redirect: '/prayer-wall' },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue') },
 ]
+
+const LOADS_THEN_SCROLLS = ['Trips', 'PrayerWall', 'Marketplace']
 
 export default createRouter({
   history: createWebHistory('/missions'),
   routes,
-  // Trips scrolls to its own #trip once the list has loaded; other hashes are on the page already.
+  // Pages that load their content after they open scroll to their own #hash once it has
+  // loaded (see scrollToHash.js); other hashes are on the page already.
   scrollBehavior: (to, from, saved) =>
-    saved || (to.hash ? (to.name === 'Trips' ? false : { el: to.hash, top: 88 }) : { top: 0 }),
+    saved || (to.hash ? (LOADS_THEN_SCROLLS.includes(to.name) ? false : { el: to.hash, top: 88 }) : { top: 0 }),
 })

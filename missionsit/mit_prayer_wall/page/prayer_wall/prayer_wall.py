@@ -61,6 +61,12 @@ def get_home() -> dict:
 			mh.action(_("Post an update"), UPDATE, "bell"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Requests from the web app to review"),
+				REQUEST,
+				{"wall_status": "Waiting for review"},
+				"inbox",
+			),
 			mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
 			mh.attention(
 				_("Requests in prayer over {0} days").format(LONG_DAYS),
@@ -71,7 +77,7 @@ def get_home() -> dict:
 			mh.attention(
 				_("Requests not shared with a team"),
 				REQUEST,
-				{"status": "Active", "share_with_prayer_team": 0},
+				{"status": "Active", "share_with_prayer_team": 0, "from_web": 0},
 				"users",
 			),
 		],
@@ -96,6 +102,15 @@ def _intercessors(teams: list[str]) -> int:
 	return len({m.supporter or m.user for m in members if m.supporter or m.user})
 
 
+def _from_web(r) -> str:
+	"""Who sent a request from the web app, for a row's meta line."""
+	if not r.from_web:
+		return ""
+	if r.submitter_name:
+		return _("{0}, from the web app").format(r.submitter_name)
+	return _("From the web app")
+
+
 def _days(start, end=None) -> int:
 	start = frappe.utils.getdate(start)
 	end = frappe.utils.getdate(end) if end else mh.today()
@@ -112,7 +127,18 @@ def _praying(total: int) -> dict:
 	found = mh.rows(
 		REQUEST,
 		{"status": "Active"},
-		["name", "request_title", "missionary", "category", "request_text", "date_requested", "creation"],
+		[
+			"name",
+			"request_title",
+			"missionary",
+			"category",
+			"request_text",
+			"date_requested",
+			"creation",
+			"from_web",
+			"submitter_name",
+			"wall_status",
+		],
 		order_by="date_requested desc, creation desc",
 		limit=8,
 	)
@@ -127,12 +153,13 @@ def _praying(total: int) -> dict:
 				REQUEST,
 				r.name,
 				meta=mh.join(
-					r.missionary,
+					r.missionary or _from_web(r),
 					_(r.category) if r.category else "",
 					_in_prayer(_days(r.date_requested or r.creation)),
 				),
 				hint=mh.excerpt(r.request_text, 240),
-				tone="accent",
+				badge=_("To review") if r.wall_status == "Waiting for review" else None,
+				tone="orange" if r.wall_status == "Waiting for review" else "accent",
 				action=mh.row_action(
 					_("Mark answered"), ANSWER_API, {"name": r.name}, _("Answered. Praise God!")
 				),

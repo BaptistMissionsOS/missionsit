@@ -7,8 +7,10 @@ import MissionaryList from '@/components/MissionaryList.vue'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import ChurchMap from '@/components/ChurchMap.vue'
+import ListingCard from '@/components/ListingCard.vue'
+import PrayerCard from '@/components/PrayerCard.vue'
 import { site, pageResource, directory, loadDirectory } from '@/data'
-import { links } from '@/utils'
+import { links, plural } from '@/utils'
 
 const home = pageResource('get_home')
 loadDirectory()
@@ -58,6 +60,25 @@ const reach = computed(() => {
       <MissionaryList :missionaries="data.missionaries" />
     </section>
 
+    <section v-if="data.prayers?.length || site.data?.enable_prayer_requests" class="page pt-16" aria-labelledby="pray-home">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="pray-home" class="heading t-h2">Pray with us</h2>
+          <p class="mt-2 text-ink-soft">
+            <template v-if="data.praying_count">{{ plural(data.praying_count, 'request is', 'requests are') }} on the Prayer Wall. Pray for one and tap to say you did.</template>
+            <template v-else>Bring what is on your heart, and pray for what our missionaries ask.</template>
+          </p>
+        </div>
+        <div class="flex shrink-0 gap-4 text-sm font-semibold">
+          <RouterLink v-if="site.data?.enable_prayer_requests" :to="{ path: '/prayer-wall', hash: '#ask' }" class="text-airmail hover:underline">Ask for prayer</RouterLink>
+          <RouterLink to="/prayer-wall" class="text-airmail hover:underline">The Prayer Wall</RouterLink>
+        </div>
+      </div>
+      <div v-if="data.prayers?.length" class="grid gap-5 md:grid-cols-3">
+        <PrayerCard v-for="r in data.prayers" :key="r.name" :request="r" />
+      </div>
+    </section>
+
     <section class="page pt-16" aria-labelledby="directory-home">
       <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div>
@@ -76,6 +97,36 @@ const reach = computed(() => {
         <RouterLink to="/directory" aria-label="Open the Church Directory map" class="block">
           <ChurchMap :churches="churches" height="20rem" :interactive="false" />
         </RouterLink>
+      </div>
+    </section>
+
+    <section v-if="data.listings?.length || site.data?.enable_marketplace_posts" class="page pt-16" aria-labelledby="market-home">
+      <div class="rounded-7 bg-harvest-tint/70 p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="max-w-xl">
+            <h2 id="market-home" class="heading t-h2">Give what you have</h2>
+            <p class="mt-2 text-ink-soft">
+              A room for furlough, a car to borrow, care from a doctor or counselor, books for the field. The Marketplace puts free resources in missionaries' hands.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <RouterLink to="/marketplace" class="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-ink-soft">
+              {{ data.listing_count ? `See all ${data.listing_count}` : 'Open the Marketplace' }}
+            </RouterLink>
+            <RouterLink
+              v-if="site.data?.enable_marketplace_posts"
+              :to="{ path: '/marketplace', hash: '#post' }"
+              class="rounded-full border border-ink/15 bg-white px-5 py-3 text-sm font-semibold hover:border-harvest hover:text-harvest-dark"
+            >
+              Post a free resource
+            </RouterLink>
+          </div>
+        </div>
+        <div v-if="data.listings?.length" class="mt-6 grid gap-5 md:grid-cols-3">
+          <RouterLink v-for="l in data.listings" :key="l.name" to="/marketplace" class="block rounded-6 transition-shadow hover:shadow-md">
+            <ListingCard :listing="l" compact class="h-full" />
+          </RouterLink>
+        </div>
       </div>
     </section>
 
