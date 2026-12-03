@@ -3,16 +3,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Avatar, Dropdown, call } from 'frappe-ui'
+import { Avatar, Dropdown } from 'frappe-ui'
+import { signOut } from '@/data'
 import { links } from '@/utils'
 
 const props = defineProps({ user: { type: Object, required: true } })
 const router = useRouter()
-
-async function logout() {
-  await call('logout')
-  window.location.href = '/missions'
-}
 
 const options = computed(() => [
   {
@@ -28,7 +24,7 @@ const options = computed(() => [
   {
     group: 'Session',
     hideLabel: true,
-    options: [{ label: 'Logout', icon: 'lucide-log-out', onClick: logout }],
+    options: [{ label: 'Logout', icon: 'lucide-log-out', onClick: signOut }],
   },
 ])
 </script>
