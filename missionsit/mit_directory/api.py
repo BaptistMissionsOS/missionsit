@@ -154,7 +154,8 @@ def get_missionary_map(view="all"):
 	return {
 		"view": view,
 		"churches": churches,
-		"resources": _resource_pins(summary=True),
+		# A visitor's post stays off every map until a reviewer makes it Active or Closed.
+		"resources": _resource_pins({"status": ["!=", "Pending Review"]}, summary=True),
 	}
 
 

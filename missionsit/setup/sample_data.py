@@ -1,15 +1,19 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Idempotent KJV-themed sample data for Overview Home demos.
+"""Idempotent KJV-themed sample data for the desk homes and the public web app.
 
 Run from pilot: ``pilot -b church-dev frappe --site missionsit.localhost \\
 execute missionsit.setup.sample_data.load_sample_data``.
+
+Safe to re-run: each record is made only when it is missing, so a re-run after an update adds
+the new sample records and leaves the rest as they are.
 """
+
+import json
 
 import frappe
 from frappe.utils import add_days, add_months, today
-
 
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
@@ -131,6 +135,124 @@ _PRAYER_REQUESTS = [
 ]
 
 
+# Published profile pages, so the web app's Missionaries page has people on it.
+# (missionary, slug, headline, field summary, bio paragraphs)
+_PROFILES = [
+	("Paul of Tarsus", "paul-of-tarsus", "Planting churches across Greece",
+	 "Paul plants churches in the cities of Greece, teaching in homes and in the marketplace, and trains the men who will lead each church after he moves on.",
+	 ["Paul came to Christ on the road to Damascus and has preached Him ever since. He and his team are working through Macedonia and Achaia, a city at a time.",
+	  "Pray for open doors, for the new believers in Philippi and Thessalonica, and for the letters he writes to churches he cannot visit."]),
+	("Timothy Judean", "timothy-judean", "Pastoring the young church in Ephesus",
+	 "Timothy teaches the church in Ephesus, appoints elders, and keeps the doctrine sound in a city full of other voices.",
+	 ["Timothy has known the Scriptures from a child, taught by his mother and grandmother. He travelled with Paul before staying on in Ephesus.",
+	  "Pray for boldness, for health, and for faithful men who will be able to teach others also."]),
+	("Barnabas Levi", "barnabas-levi", "Home on assignment, back to Cyprus in the spring",
+	 "Barnabas is home for a season, reporting to the churches that sent him and recovering from surgery before he returns to Cyprus.",
+	 ["Barnabas sold his land to give to the church in Jerusalem and has been encouraging believers ever since. He serves in Cyprus, where he was born.",
+	  "Pray for a full recovery and for the churches he is visiting while home."]),
+	("Silas Antiochan", "silas-antiochan", "Raising support to go to Macedonia",
+	 "Silas is on deputation, visiting churches to build the team of partners who will send him to Macedonia.",
+	 ["Silas carried the Jerusalem council's letter to Antioch and stayed to teach. He now prepares to take the gospel north into Macedonia.",
+	  "Pray for the churches he visits this season and for the support still needed."]),
+	("Philip Evangelist", "philip-evangelist", "Teaching new believers in Addis Ababa",
+	 "Philip runs Bible classes for new believers in Addis Ababa and travels the roads south to preach in the villages.",
+	 ["Philip first went to Ethiopia after meeting a court official on the Gaza road. He has gone back to teach the believers who came to faith there.",
+	  "Pray for the translators working beside him and for the village churches."]),
+]
+
+# Gift pages, one for each missionary with a profile, and one campaign.
+# (missionary, title, slug, goal, allow_recurring)
+_GIFT_PAGES = [
+	("Paul of Tarsus",    "Support Paul in Greece",           "paul-in-greece",    66000, 1),
+	("Timothy Judean",    "Support Timothy in Ephesus",       "timothy-ephesus",   50400, 1),
+	("Barnabas Levi",     "Barnabas's return to Cyprus",      "barnabas-cyprus",   12000, 0),
+	("Silas Antiochan",   "Send Silas to Macedonia",          "send-silas",        60000, 1),
+	("Philip Evangelist", "Bible classes in Addis Ababa",     "addis-classes",      8000, 1),
+]
+
+_CAMPAIGNS = [
+	# (name, missionary, type, goal, end offset in days)
+	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45),
+]
+
+# Gifts given through the gift pages, so their progress bars move.
+# (gift page slug, supporter, amount, day offset, campaign or None)
+_PAGE_GIFTS = [
+	("paul-in-greece",   "Lydia of Thyatira",     500, -20, None),
+	("paul-in-greece",   "Aquila ben Pontus",    1200,  -8, None),
+	("timothy-ephesus",  "Phoebe of Cenchrea",    250, -12, None),
+	("barnabas-cyprus",  "Gaius of Macedonia",   2000, -30, None),
+	("barnabas-cyprus",  "Jason of Thessalonica", 750,  -4, None),
+	("send-silas",       "Crispus of Corinth",   1500, -15, None),
+	("send-silas",       "Stephanas of Achaia",   300,  -2, None),
+	("addis-classes",    "Cornelius Centurion",  1000, -10, "A Bible for every new believer"),
+	("addis-classes",    "Mnason of Cyprus",      400,  -6, "A Bible for every new believer"),
+]
+
+# Where the sample churches meet, so the Church Directory map has pins: (church, lat, lng)
+_CHURCH_PINS = [
+	("First Baptist Church of Antioch", 36.2021, 36.1606),
+	("Jerusalem Baptist Church",        31.7683, 35.2137),
+	("Ephesus Baptist Church",          37.9411, 27.3419),
+	("Berea Baptist Church",            40.5240, 22.2020),
+	("Philippi Baptist Church",         41.0130, 24.2860),
+	("Corinth Baptist Church",          37.9386, 22.9322),
+]
+
+# Sample missionary requests to show on the public Prayer Wall, and how often each was prayed
+# for. "Visa renewal before the new year" stays off the wall, as a request a missionary keeps
+# to their team.
+_WALL = {
+	"Open doors in Berea":          14,
+	"Recovery after knee surgery":  27,
+	"Funds for the Macedonia trip":  8,
+	"Safe arrival in Cyprus":       19,
+	"A translator in Addis Ababa":  33,
+}
+
+# Requests sent by visitors from the Prayer Wall.
+# (title, category, first name or None, status, wall status, prayed, asked offset, answered offset, text)
+_VISITOR_PRAYERS = [
+	("My mother's surgery on Thursday", "Health", "Ruth", "Active", "Shown", 23, -3, None,
+	 "Pray for steady hands for the surgeons, and for peace for our family while we wait."),
+	("Work before the rent is due", "Personal", "Andrew", "Active", "Shown", 9, -6, None,
+	 "I lost my job last month. Pray that the Lord would provide, and that I would trust Him in the waiting."),
+	("Our son has walked away from the faith", "Family", None, "Active", "Shown", 31, -9, None,
+	 "He was raised in church and has turned from it. Pray that he would come home."),
+	("A church home after our move", "Personal", "Priscilla", "Answered", "Shown", 12, -50, -20,
+	 "We moved across the country and knew no one. We found a church that welcomed us the first Sunday."),
+	("Wisdom about a call to the field", "Personal", "Stephen", "Active", "Waiting for review", 0, -1, None,
+	 "My wife and I believe God may be calling us overseas. Pray for wisdom and for the right next step."),
+]
+
+# Free resources for missionaries on the Marketplace. The last waits for review, as a post
+# from a visitor would. Example contact details only.
+# (title, type, offered by, city, state, country, schedule, contact name, email, phone, website, status, description)
+_LISTINGS = [
+	("Furnished furlough house", "Housing", "Grace Baptist Church", "Springfield", "Missouri", "United States",
+	 "Stays of one to six months, booked a season ahead", "Church office", "office@example.org", "555-0142", None, "Active",
+	 "A three-bedroom house beside the church, furnished, with utilities paid. Free to missionary families on furlough or home assignment."),
+	("A minivan to borrow on deputation", "Vehicle", "The Harmon family", "Greenville", "South Carolina", "United States",
+	 "Up to three months at a time", "Dan Harmon", "harmons@example.org", None, None, "Active",
+	 "A seven-seat minivan, insured for any licensed driver. Bring it back with a full tank."),
+	("Free dental care for missionary families", "Medical Care", "Bright Smile Dental", "Lancaster", "Pennsylvania", "United States",
+	 "Weekdays, by appointment", "Front desk", None, "555-0187", "https://example.org/dental", "Active",
+	 "Cleanings, exams, fillings and X-rays at no charge for missionaries and their children while they are home."),
+	("A week's rest at Pine Hollow", "Retreat", "Pine Hollow Camp", "Asheville", "North Carolina", "United States",
+	 "May to September", "Martha Lane", "rest@example.org", None, None, "Active",
+	 "A private cabin for a week, meals included, for missionary couples who need rest. Nothing is asked of you."),
+	("Counseling for returning missionaries", "Counseling", "Harbor Counseling", "Denver", "Colorado", "United States",
+	 "Online or in person", None, "care@example.org", None, "https://example.org/harbor", "Active",
+	 "Up to eight sessions free for missionaries and their children adjusting to life at home or getting ready to go back."),
+	("Discipleship books for the field", "Books and Media", "Berean Press", "Nashville", "Tennessee", "United States",
+	 "Shipped anywhere", "Orders desk", "books@example.org", None, None, "Active",
+	 "Print and digital copies of our discipleship course in English and Spanish, free for use on the field."),
+	("Winter coats for a family of four", "Supplies", "Lois Carter", "Columbus", "Ohio", "United States",
+	 "Any time this winter", "Lois Carter", "lois@example.org", None, None, "Pending Review",
+	 "Two adult and two children's coats, with boots, for a family home from a warm field."),
+]
+
+
 def load_sample_data() -> None:
 	"""Create the KJV-themed demo dataset. Safe to re-run."""
 	org = _ensure_organization()
@@ -149,6 +271,14 @@ def load_sample_data() -> None:
 	_ensure_email_campaigns()
 	_ensure_furloughs()
 	_ensure_prayer_requests()
+	_ensure_profiles()
+	_ensure_gift_pages()
+	_ensure_campaigns()
+	_ensure_page_gifts()
+	_ensure_church_pins()
+	_ensure_prayer_wall()
+	_ensure_visitor_prayers()
+	_ensure_listings()
 	frappe.db.commit()
 
 
@@ -415,5 +545,199 @@ def _ensure_prayer_requests() -> None:
 				"request_text": text,
 				"date_requested": add_days(today(), asked),
 				"date_answered": add_days(today(), answered) if answered is not None else None,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_profiles() -> None:
+	for missionary, slug, headline, summary, bio in _PROFILES:
+		if not frappe.db.exists("Mit Contacts Missionary", missionary):
+			continue
+		if frappe.db.exists("Mit Web App Missionary Profile Page", {"missionary": missionary}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Web App Missionary Profile Page",
+				"page_title": missionary,
+				"missionary": missionary,
+				"route": slug,
+				"is_published": 1,
+				"headline": headline,
+				"field_summary": summary,
+				"bio": "".join(f"<p>{p}</p>" for p in bio),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_gift_pages() -> None:
+	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
+		if not frappe.db.exists("Mit Contacts Missionary", missionary):
+			continue
+		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
+			"Mit Stewardship Donation Page", {"slug": slug}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Donation Page",
+				"title": title,
+				"missionary": missionary,
+				"slug": slug,
+				"is_active": 1,
+				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
+				"goal_amount": goal,
+				"currency": "USD" if frappe.db.exists("Currency", "USD") else None,
+				"allow_recurring": recurring,
+				"description": f"<p>{title}. Every gift goes to the work.</p>",
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_campaigns() -> None:
+	for name, missionary, campaign_type, goal, ends in _CAMPAIGNS:
+		if frappe.db.exists("Mit Web App Campaign", name):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Web App Campaign",
+				"campaign_name": name,
+				"status": "Active",
+				"missionary": missionary,
+				"campaign_type": campaign_type,
+				"start_date": today(),
+				"end_date": add_days(today(), ends),
+				"goal_amount": goal,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_page_gifts() -> None:
+	for slug, supporter, amount, offset, campaign in _PAGE_GIFTS:
+		ref = f"web-{slug}-{supporter}"
+		if frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
+			continue
+		page = frappe.db.get_value(
+			"Mit Stewardship Donation Page", {"slug": slug}, ["name", "missionary", "currency"], as_dict=True
+		)
+		if not page or not frappe.db.exists("Mit Contacts Supporter", supporter):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Donation",
+				"supporter": supporter,
+				"missionary": page.missionary,
+				"fund": "General Support",
+				"amount": amount,
+				"currency": page.currency,
+				"donation_date": add_days(today(), offset),
+				"payment_method": "Online",
+				"donation_page": page.name,
+				"campaign": campaign if campaign and frappe.db.exists("Mit Web App Campaign", campaign) else None,
+				"reference": ref,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _geojson(lat: float, lng: float) -> str:
+	"""A Geolocation field's value for one point."""
+	return json.dumps(
+		{
+			"type": "FeatureCollection",
+			"features": [
+				{"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [lng, lat]}}
+			],
+		}
+	)
+
+
+def _ensure_church_pins() -> None:
+	"""Put the sample churches on the map. Only fills a church with no location yet, and makes
+	it Active only while its status is still the default Unknown."""
+	for church_name, lat, lng in _CHURCH_PINS:
+		church = frappe.db.get_value(
+			"Mit Directory Church", {"church_name": church_name}, ["name", "location", "status"], as_dict=True
+		)
+		if not church:
+			continue
+		values = {}
+		if not church.location:
+			values["location"] = _geojson(lat, lng)
+		if church.status == "Unknown":
+			values["status"] = "Active"
+		if values:
+			frappe.db.set_value("Mit Directory Church", church.name, values, update_modified=False)
+
+
+def _ensure_prayer_wall() -> None:
+	"""Show the sample missionaries' requests on the wall. Only changes a request still set to Not
+	shown, so a choice someone made in the desk stands."""
+	for title, prayed in _WALL.items():
+		name = frappe.db.get_value("Mit Prayer Request", {"request_title": title, "wall_status": "Not shown"})
+		if name:
+			frappe.db.set_value(
+				"Mit Prayer Request", name, {"wall_status": "Shown", "prayed_count": prayed}, update_modified=False
+			)
+
+
+def _ensure_visitor_prayers() -> None:
+	for title, category, first_name, status, wall, prayed, asked, answered, text in _VISITOR_PRAYERS:
+		if frappe.db.exists("Mit Prayer Request", {"request_title": title, "from_web": 1}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Request",
+				"request_title": title,
+				"category": category,
+				"status": status,
+				"request_text": text,
+				"date_requested": add_days(today(), asked),
+				"date_answered": add_days(today(), answered) if answered is not None else None,
+				"share_with_prayer_team": 0,
+				"wall_status": wall,
+				"prayed_count": prayed,
+				"from_web": 1,
+				"submitter_name": first_name,
+				"show_name": 1 if first_name else 0,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_listings() -> None:
+	for (
+		title,
+		listing_type,
+		offered_by,
+		city,
+		state,
+		country,
+		schedule,
+		contact,
+		email,
+		phone,
+		website,
+		status,
+		description,
+	) in _LISTINGS:
+		if frappe.db.exists("Mit Marketplace Listing", {"listing_title": title}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Marketplace Listing",
+				"listing_title": title,
+				"listing_type": listing_type,
+				"status": status,
+				"offered_by": offered_by,
+				"city": city,
+				"state_province": state,
+				"country": country if frappe.db.exists("Country", country) else None,
+				"schedule": schedule,
+				"contact_name": contact,
+				"email": email,
+				"phone": phone,
+				"website": website,
+				"description": description,
+				"from_web": 1 if status == "Pending Review" else 0,
+				"submitter_name": contact if status == "Pending Review" else None,
+				"submitter_email": email if status == "Pending Review" else None,
 			}
 		).insert(ignore_permissions=True)

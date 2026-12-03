@@ -5,7 +5,8 @@ import { computed, watch } from 'vue'
 import { Avatar } from 'frappe-ui'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
-import { pageResource } from '@/data'
+import PrayerCard from '@/components/PrayerCard.vue'
+import { pageResource, site } from '@/data'
 import { day, links } from '@/utils'
 
 const props = defineProps({ slug: { type: String, required: true } })
@@ -16,6 +17,9 @@ watch(
   (slug) => res.submit({ slug }),
 )
 const profile = computed(() => res.data?.profile)
+const first = computed(() => profile.value?.display_name.split(' ')[0] || '')
+const praying = computed(() => (res.data?.prayers || []).filter((r) => !r.answered))
+const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answered))
 </script>
 
 <template>
@@ -43,19 +47,39 @@ const profile = computed(() => res.data?.profile)
           </div>
           <p v-if="profile.summary" class="mt-8 max-w-[65ch] t-lead leading-8 text-ink">{{ profile.summary }}</p>
           <div v-if="profile.bio" class="prose-ink mt-6" v-html="profile.bio" />
+
+          <section v-if="data.prayers?.length" class="mt-12" aria-labelledby="pray-for">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="pray-for" class="heading t-h2">Pray for {{ first }}</h2>
+              <RouterLink to="/prayer-wall" class="text-sm font-semibold text-airmail hover:underline">The whole Prayer Wall</RouterLink>
+            </div>
+            <div v-if="praying.length" class="mt-5 grid gap-5 sm:grid-cols-2">
+              <PrayerCard v-for="r in praying" :key="r.name" :request="r" :show-who="false" />
+            </div>
+            <template v-if="answered.length">
+              <h3 class="heading t-h4 mt-8 text-sage">Answered</h3>
+              <div class="mt-3 grid gap-5 sm:grid-cols-2">
+                <PrayerCard v-for="r in answered" :key="r.name" :request="r" :show-who="false" />
+              </div>
+            </template>
+          </section>
         </article>
 
         <aside class="grid content-start gap-6">
           <section v-for="p in data.pages" :key="p.name" class="rounded-6 border border-ink/10 p-5">
             <h2 class="heading t-h4">{{ p.title }}</h2>
             <GoalBar class="mt-4" :raised="p.raised" :goal="p.goal_amount" :currency="p.currency" />
-            <a :href="links.give(p.slug)" class="mt-5 flex justify-center rounded-full bg-harvest px-4 py-2.5 text-sm font-semibold text-white hover:bg-harvest-dark">
-              Give to {{ profile.display_name.split(' ')[0] }}
+            <a
+              v-if="site.data?.enable_donations !== false"
+              :href="links.give(p.slug)"
+              class="mt-5 flex justify-center rounded-full bg-harvest px-4 py-2.5 text-sm font-semibold text-white hover:bg-harvest-dark"
+            >
+              Give to {{ first }}
             </a>
             <p v-if="p.allow_recurring" class="mt-2 text-center text-xs text-ink-soft">Monthly giving is available.</p>
           </section>
           <section v-if="data.trips.length" class="rounded-6 bg-mist p-5">
-            <h2 class="heading t-h4">Go with {{ profile.display_name.split(' ')[0] }}</h2>
+            <h2 class="heading t-h4">Go with {{ first }}</h2>
             <ul class="mt-3 grid gap-3">
               <li v-for="t in data.trips" :key="t.name">
                 <RouterLink :to="{ path: '/portal/trips', hash: `#${encodeURIComponent(t.name)}` }" class="block hover:text-airmail">

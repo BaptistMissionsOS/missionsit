@@ -16,6 +16,13 @@ LISTING = "Mit Marketplace Listing"
 STALE_DAYS = 365
 
 TYPE_ICONS = {
+	"Housing": "house",
+	"Vehicle": "car",
+	"Medical Care": "stethoscope",
+	"Counseling": "messages-square",
+	"Retreat": "trees",
+	"Books and Media": "book-open",
+	"Supplies": "package-open",
 	"Food Pantry": "apple",
 	"Donation Center": "package",
 	"Campground": "tent",
@@ -34,7 +41,7 @@ def get_home() -> dict:
 			len(active), _("1 listing is open to missionaries."), _("{0} listings are open to missionaries.")
 		)
 	else:
-		headline = _("No active listings. Post a pantry, a campground or a place to stay.")
+		headline = _("No active listings. Post a place to stay, a car to borrow or care to offer.")
 
 	no_contact = {
 		"status": "Active",
@@ -49,8 +56,9 @@ def get_home() -> dict:
 		icon="store",
 		sidebar="Marketplace",
 		lede=_(
-			"Ministry opportunities, resources and short-term housing posted by churches, agencies and "
-			"missionaries. Active listings also appear on the public map in the web app."
+			"Free resources for missionaries, posted by churches, businesses and families: a place to "
+			"stay, a car to borrow, care, books and supplies. Active listings appear on the "
+			"Marketplace in the web app; how to reach each one is shown to missionaries only."
 		),
 		headline=headline,
 		stats=[
@@ -72,9 +80,12 @@ def get_home() -> dict:
 		],
 		actions=[
 			mh.action(_("New listing"), LISTING, "plus", primary=True),
-			mh.link_action(_("Open the public map"), "/missions/directory", "map"),
+			mh.link_action(_("Open the Marketplace"), "/missions/marketplace", "external-link"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"
+			),
 			mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
 			mh.attention(
 				_("Active listings not on the map"),
@@ -131,8 +142,8 @@ def _recent() -> dict:
 					", ".join(x for x in (r.city, r.state_province, r.country) if x),
 					r.church or r.organization,
 				),
-				badge=r.status if r.status != "Active" else None,
-				tone="orange" if r.status == "Unknown" else None,
+				badge=_(r.status) if r.status != "Active" else None,
+				tone="orange" if r.status in ("Unknown", "Pending Review") else None,
 				date=mh.iso(r.creation),
 			)
 			for r in found

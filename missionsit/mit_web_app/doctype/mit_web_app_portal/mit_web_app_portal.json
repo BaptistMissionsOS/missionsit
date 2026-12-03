@@ -11,6 +11,8 @@
   "enable_donations",
   "column_break_1",
   "enable_trip_applications",
+  "enable_prayer_requests",
+  "enable_marketplace_posts",
   "footer_text"
  ],
  "fields": [
@@ -52,6 +54,20 @@
    "label": "Enable Trip Applications"
   },
   {
+   "default": "1",
+   "description": "Visitors can send a prayer request from the Prayer Wall. Each one waits for review before it is shown.",
+   "fieldname": "enable_prayer_requests",
+   "fieldtype": "Check",
+   "label": "Enable Prayer Requests"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can post a free resource for missionaries. Each post waits for review before it is shown.",
+   "fieldname": "enable_marketplace_posts",
+   "fieldtype": "Check",
+   "label": "Enable Marketplace Posts"
+  },
+  {
    "fieldname": "footer_text",
    "fieldtype": "Data",
    "label": "Footer Text"
@@ -59,7 +75,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-23 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Portal",

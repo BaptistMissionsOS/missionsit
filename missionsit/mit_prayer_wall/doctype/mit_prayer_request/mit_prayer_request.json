@@ -18,7 +18,15 @@
   "date_answered",
   "column_break_2",
   "prayer_team",
-  "share_with_prayer_team"
+  "share_with_prayer_team",
+  "section_break_wall",
+  "wall_status",
+  "prayed_count",
+  "column_break_wall",
+  "from_web",
+  "submitter_name",
+  "submitter_email",
+  "show_name"
  ],
  "fields": [
   {
@@ -41,8 +49,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
-   "reqd": 1
+   "mandatory_depends_on": "eval:!doc.from_web",
+   "options": "Mit Contacts Missionary"
   },
   {
    "fieldname": "column_break_1",
@@ -104,10 +112,64 @@
    "fieldname": "share_with_prayer_team",
    "fieldtype": "Check",
    "label": "Share with Prayer Team"
+  },
+  {
+   "fieldname": "section_break_wall",
+   "fieldtype": "Section Break",
+   "label": "Prayer Wall"
+  },
+  {
+   "default": "Not shown",
+   "description": "Shown puts this request on the public Prayer Wall in the web app, with the missionary's name. Requests sent from the web app wait for review until someone sets this to Shown.",
+   "fieldname": "wall_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "On the Prayer Wall",
+   "options": "Not shown\nWaiting for review\nShown"
+  },
+  {
+   "default": "0",
+   "description": "Counts each tap of I prayed on the Prayer Wall.",
+   "fieldname": "prayed_count",
+   "fieldtype": "Int",
+   "label": "Times Prayed For",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_wall",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "from_web",
+   "fieldtype": "Check",
+   "label": "Sent from the Web App",
+   "read_only": 1
+  },
+  {
+   "depends_on": "from_web",
+   "fieldname": "submitter_name",
+   "fieldtype": "Data",
+   "label": "Sent By"
+  },
+  {
+   "depends_on": "from_web",
+   "description": "Only your team sees this.",
+   "fieldname": "submitter_email",
+   "fieldtype": "Data",
+   "label": "Sender Email",
+   "options": "Email"
+  },
+  {
+   "default": "0",
+   "depends_on": "from_web",
+   "fieldname": "show_name",
+   "fieldtype": "Check",
+   "label": "Show Their First Name on the Wall"
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Request",
@@ -149,7 +211,7 @@
    "report": 1,
    "role": "Organization Admin",
    "share": 0,
-   "write": 0
+   "write": 1
   }
  ],
  "search_fields": "request_title,missionary,category",

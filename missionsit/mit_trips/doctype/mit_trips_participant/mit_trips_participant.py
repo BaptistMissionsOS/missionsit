@@ -5,6 +5,7 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe.query_builder.functions import Sum
 
 
 class MitTripsParticipant(Document):
@@ -38,15 +39,16 @@ class MitTripsParticipant(Document):
 
 	def recalculate_amount_raised(self):
 		"""Sum linked Donations and store on *amount_raised*."""
+		# Built with the query builder: Frappe v16 refuses SQL functions written as strings,
+		# such as "SUM(amount)", in a field list.
+		donation = frappe.qb.DocType("Mit Stewardship Donation")
 		total = (
-			frappe.db.get_value(
-				"Mit Stewardship Donation",
-				{"trip_participant": self.name},
-				"SUM(amount)",
-			)
-			or 0
+			frappe.qb.from_(donation)
+			.select(Sum(donation.amount))
+			.where(donation.trip_participant == self.name)
+			.run()[0][0]
 		)
-		self.db_set("amount_raised", total, update_modified=False)
+		self.db_set("amount_raised", total or 0, update_modified=False)
 
 
 def refresh_amount_raised(doc, method=None):

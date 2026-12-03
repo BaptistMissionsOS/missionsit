@@ -4,10 +4,15 @@
 """Read endpoints for the public web app at /missions.
 
 Everything a guest can call returns only what is meant to be public: published missionary
-profiles, active donation pages and campaigns, and trips that are planned or open. Each reads
-with `frappe.get_all` and an explicit field list, so a field added to a DocType later never
-leaks by accident. The member portal is the one exception: it needs a signed-in user and shows
-only that user's own records, matched by email.
+profiles, active donation pages and campaigns, trips that are planned or open, prayer requests
+set to show on the Prayer Wall, and active Marketplace listings. Each reads with
+`frappe.get_all` and an explicit field list, so a field added to a DocType later never leaks
+by accident. A listing's contact details are the one thing a guest does not get: they go to
+signed-in missionaries and admins only. The member portal needs a signed-in user and shows only
+that user's own records, matched by email.
+
+Visitors can also send things in: churches for the directory, prayer requests, and free
+resources for the Marketplace. Each waits for review before anyone else sees it.
 """
 
 import frappe
@@ -15,6 +20,13 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
+
+PRAYER = "Mit Prayer Request"
+LISTING = "Mit Marketplace Listing"
+# Answered prayer stays on the wall this long, as a record of what God has done.
+ANSWERED_SHOWN_DAYS = 365
+# Who sees how to reach the person offering a Marketplace listing.
+CONTACT_ROLES = {"Missionary", "Organization Admin", "System Manager"}
 
 # The church map's MapLibre style. OpenFreeMap needs no key; to use your own tile server, set
 # "missions_map_style" in site_config.json to its style URL.
@@ -34,6 +46,8 @@ def get_site() -> dict:
 		"enable_signups": bool(portal.enable_signups),
 		"enable_donations": bool(portal.enable_donations),
 		"enable_trip_applications": bool(portal.enable_trip_applications),
+		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
+		"enable_marketplace_posts": _portal_on("enable_marketplace_posts"),
 		"user": _session_user(),
 		"map_style": frappe.conf.get("missions_map_style") or DEFAULT_MAP_STYLE,
 		"counts": {
@@ -46,12 +60,18 @@ def get_site() -> dict:
 
 @frappe.whitelist(allow_guest=True)
 def get_home() -> dict:
-	"""The home page in one call: upcoming departures, missionaries, and ways to give."""
+	"""The home page in one call: upcoming departures, missionaries, prayer, free resources,
+	and ways to give."""
+	praying = [r for r in _wall_requests() if not r["answered"]]
 	return {
 		"departures": _upcoming_trips(limit=8),
 		"missionaries": _published_profiles(limit=6),
 		"campaigns": _active_campaigns(limit=3),
 		"pages": _donation_pages(limit=3),
+		"prayers": praying[:3],
+		"praying_count": len(praying),
+		"listings": _listings(limit=3),
+		"listing_count": _count(LISTING, {"status": "Active"}),
 	}
 
 
@@ -75,6 +95,7 @@ def get_missionary(slug: str) -> dict:
 		"profile": profile,
 		"pages": [p for p in _donation_pages() if p["missionary"] == missionary],
 		"trips": [t for t in _upcoming_trips() if t["missionary"] == missionary],
+		"prayers": _wall_requests(missionary=missionary),
 	}
 
 
@@ -85,7 +106,171 @@ def get_trips() -> list[dict]:
 
 @frappe.whitelist(allow_guest=True)
 def get_give() -> dict:
-	return {"pages": _donation_pages(), "campaigns": _active_campaigns()}
+	"""Gift pages and campaigns, each with the missionary's published profile when there is
+	one, so the page can show their photo and link to them."""
+	profiles = {p["missionary"]: p for p in _published_profiles()}
+	pages, campaigns = _donation_pages(), _active_campaigns()
+	for row in pages + campaigns:
+		profile = profiles.get(row["missionary"])
+		row["profile"] = {"slug": profile["slug"], "image": profile["image"]} if profile else None
+	return {"pages": pages, "campaigns": campaigns}
+
+
+# --- Prayer Wall -----------------------------------------------------------------------------
+
+
+@frappe.whitelist(allow_guest=True)
+def get_prayer_wall() -> dict:
+	"""Every request on the wall, the ones still being prayed for first, and the categories a
+	visitor can choose from when they send one."""
+	return {"requests": _wall_requests(), "categories": _options(PRAYER, "category")}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=60, seconds=60 * 60)
+def pray_for(name: str) -> dict:
+	"""Count one more prayer for a request on the wall. The page remembers which requests a
+	visitor has prayed for, so a tap is counted once per browser; the rate limit stops a script
+	from running the count up."""
+	if frappe.db.get_value(PRAYER, name, "wall_status") != "Shown":
+		frappe.throw(_("That prayer request is not on the Prayer Wall."), frappe.DoesNotExistError)
+	frappe.db.sql(
+		"update `tabMit Prayer Request` set prayed_count = coalesce(prayed_count, 0) + 1 where name = %s",
+		name,
+	)
+	return {"name": name, "prayed": frappe.db.get_value(PRAYER, name, "prayed_count") or 0}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=60 * 60)
+def submit_prayer_request(
+	request_title,
+	request_text=None,
+	category=None,
+	submitter_name=None,
+	submitter_email=None,
+	show_name=0,
+	website_url=None,
+) -> dict:
+	"""Send a prayer request to the wall. It waits for review, and is shown only once someone on
+	the team sets it to Shown. `website_url` is a honeypot, as on the church form."""
+	if website_url:
+		return {"received": 0}
+	if not _portal_on("enable_prayer_requests"):
+		frappe.throw(_("The Prayer Wall is not taking requests right now."))
+
+	title = _clean(request_title)
+	if not title:
+		frappe.throw(_("Say what we can pray for."))
+	email = _clean(submitter_email)
+	if email and not frappe.utils.validate_email_address(email):
+		frappe.throw(_("{0} is not an email address.").format(email))
+	name = _clean(submitter_name)
+
+	frappe.get_doc(
+		{
+			"doctype": PRAYER,
+			"request_title": title,
+			"request_text": _clean(request_text, 2000),
+			"category": category if category in _options(PRAYER, "category") else None,
+			"status": "Active",
+			"date_requested": frappe.utils.today(),
+			"share_with_prayer_team": 0,
+			"wall_status": "Waiting for review",
+			"from_web": 1,
+			"submitter_name": name,
+			"submitter_email": email,
+			"show_name": 1 if name and frappe.utils.cint(show_name) else 0,
+		}
+	).insert(ignore_permissions=True)
+	return {"received": 1}
+
+
+# --- Marketplace -----------------------------------------------------------------------------
+
+
+@frappe.whitelist(allow_guest=True)
+def get_marketplace() -> dict:
+	"""Active listings, newest first. How to reach the person offering each one is included
+	only for signed-in missionaries and admins; everyone else sees what is offered and where."""
+	contacts = _can_see_contacts()
+	return {
+		"listings": _listings(with_contact=contacts),
+		"types": _options(LISTING, "listing_type"),
+		"can_see_contacts": contacts,
+		"signed_in": frappe.session.user != "Guest",
+	}
+
+
+# Fields a visitor may fill in on a Marketplace post. Status, review and the map pin are set by
+# the reviewer.
+LISTING_FIELDS = (
+	"listing_title",
+	"offered_by",
+	"city",
+	"state_province",
+	"country",
+	"schedule",
+	"contact_name",
+	"phone",
+	"email",
+	"website",
+)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=60 * 60)
+def submit_listing(listing, submitter_name=None, submitter_email=None, website_url=None) -> dict:
+	"""Post a free resource for missionaries. *listing* holds the LISTING_FIELDS plus
+	listing_type and description. It waits in Pending Review and appears on the Marketplace
+	once a reviewer makes it Active. `website_url` is a honeypot, as on the church form."""
+	if website_url:
+		return {"received": 0}
+	if not _portal_on("enable_marketplace_posts"):
+		frappe.throw(_("The Marketplace is not taking posts right now."))
+
+	if isinstance(listing, str):
+		listing = frappe.parse_json(listing)
+	if not isinstance(listing, dict):
+		frappe.throw(_("Say what you are offering."))
+	values = {f: _clean(listing.get(f)) for f in LISTING_FIELDS}
+	if not values["listing_title"]:
+		frappe.throw(_("Say what you are offering."))
+	listing_type = listing.get("listing_type")
+	description = _clean(listing.get("description"), 2000)
+	if not description:
+		frappe.throw(_("Describe what you are offering, so a missionary knows whether it fits."))
+
+	notes = []
+	if values["country"] and not frappe.db.exists("Country", values["country"]):
+		notes.append(_("Country given: {0}").format(values["country"]))
+		values["country"] = None
+	if values["email"] and not frappe.utils.validate_email_address(values["email"]):
+		notes.append(_("Email given: {0}").format(values["email"]))
+		values["email"] = None
+	if values["website"] and not values["website"].startswith(("http://", "https://")):
+		values["website"] = f"https://{values['website']}"[:140]
+	if not (values["email"] or values["phone"] or values["website"]):
+		frappe.throw(_("Add an email, a phone number or a website, so missionaries can reach you."))
+	submitter_email = _clean(submitter_email)
+	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
+		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+
+	types = _options(LISTING, "listing_type")
+	frappe.get_doc(
+		{
+			"doctype": LISTING,
+			**values,
+			"listing_type": listing_type if listing_type in types else "Other Resource",
+			"description": description,
+			"status": "Pending Review",
+			"from_web": 1,
+			"submitter_name": _clean(submitter_name) or values["contact_name"],
+			"submitter_email": submitter_email or values["email"],
+			"notes": "\n".join(notes) or None,
+		}
+	).insert(ignore_permissions=True)
+	return {"received": 1}
 
 
 @frappe.whitelist()
@@ -261,6 +446,171 @@ def _missionary_names(names: list[str]) -> dict[str, str]:
 def _public_file(url: str | None) -> str | None:
 	"""Only files anyone may load. A private attachment would show as a broken image."""
 	return url if url and url.startswith("/files/") else None
+
+
+def _portal_on(field: str) -> bool:
+	"""Whether one of the portal's switches is on. Read from the cached document, which falls
+	back to the DocType's defaults on a site that has never saved its portal settings."""
+	return bool(frappe.get_cached_doc("Mit Web App Portal").get(field))
+
+
+def _clean(value, limit: int = 140) -> str | None:
+	"""A visitor's value as trimmed text no longer than *limit*, or None when it is empty."""
+	return str(value or "").strip()[:limit].strip() or None
+
+
+def _options(doctype: str, fieldname: str) -> list[str]:
+	"""The choices of a Select field, in the order the DocType lists them."""
+	field = frappe.get_meta(doctype).get_field(fieldname)
+	return [o for o in (field.options or "").split("\n") if o] if field else []
+
+
+def _count(doctype: str, filters: dict) -> int:
+	return frappe.db.count(doctype, filters) if frappe.db.exists("DocType", doctype) else 0
+
+
+def _can_see_contacts() -> bool:
+	user = frappe.session.user
+	return user != "Guest" and bool(CONTACT_ROLES & set(frappe.get_roles(user)))
+
+
+def _first_name(name: str | None) -> str | None:
+	return (name or "").strip().split(" ")[0] or None
+
+
+def _wall_requests(missionary: str | None = None) -> list[dict]:
+	"""Requests set to show on the Prayer Wall: those still being prayed for, newest first, then
+	those answered in the last year, the latest answer first.
+
+	A missionary's request carries their name, and their photo and profile link when the
+	profile is published. A visitor's carries their first name only if they asked for it, and
+	never their email."""
+	filters = {"wall_status": "Shown", "status": ["in", ["Active", "Answered"]]}
+	if missionary:
+		filters["missionary"] = missionary
+	rows = frappe.get_all(
+		PRAYER,
+		filters=filters,
+		fields=[
+			"name",
+			"request_title",
+			"request_text",
+			"category",
+			"status",
+			"date_requested",
+			"date_answered",
+			"prayed_count",
+			"missionary",
+			"from_web",
+			"submitter_name",
+			"show_name",
+			"creation",
+			"modified",
+		],
+		order_by="date_requested desc, creation desc",
+	)
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	rows = [
+		r
+		for r in rows
+		if r.status == "Active" or frappe.utils.getdate(r.date_answered or r.modified or r.creation) >= cutoff
+	]
+	names = _missionary_names([r.missionary for r in rows])
+	profiles = {p["missionary"]: p for p in _published_profiles()} if any(r.missionary for r in rows) else {}
+
+	def who(r) -> dict:
+		if r.missionary:
+			profile = profiles.get(r.missionary) or {}
+			return {
+				"kind": "missionary",
+				"name": names.get(r.missionary, r.missionary),
+				"slug": profile.get("slug"),
+				"image": profile.get("image"),
+			}
+		return {"kind": "visitor", "name": _first_name(r.submitter_name) if r.show_name else None}
+
+	requests = [
+		{
+			"name": r.name,
+			"title": r.request_title,
+			"text": frappe.utils.strip_html(r.request_text or "").strip(),
+			"category": r.category,
+			"answered": r.status == "Answered",
+			"date_requested": str(frappe.utils.getdate(r.date_requested or r.creation)),
+			"date_answered": str(r.date_answered) if r.date_answered else None,
+			"prayed": r.prayed_count or 0,
+			"from": who(r),
+		}
+		for r in rows
+	]
+	praying = [r for r in requests if not r["answered"]]
+	answered = sorted(
+		(r for r in requests if r["answered"]),
+		key=lambda r: r["date_answered"] or r["date_requested"],
+		reverse=True,
+	)
+	return praying + answered
+
+
+def _listings(limit: int | None = None, with_contact: bool = False) -> list[dict]:
+	"""Active Marketplace listings, newest first: what is offered, by whom and where. The street
+	address is never included, and how to reach them only when *with_contact*."""
+	fields = [
+		"name",
+		"listing_title",
+		"listing_type",
+		"offered_by",
+		"church",
+		"organization",
+		"city",
+		"state_province",
+		"country",
+		"schedule",
+		"description",
+		"creation",
+	]
+	if with_contact:
+		fields += ["contact_name", "phone", "email", "website"]
+	rows = frappe.get_all(
+		LISTING,
+		filters={"status": "Active"},
+		fields=fields,
+		order_by="creation desc",
+		limit_page_length=limit or 0,
+	)
+	church_names = list({r.church for r in rows if r.church})
+	churches = {}
+	if church_names:
+		churches = dict(
+			frappe.get_all(
+				"Mit Directory Church",
+				filters={"name": ["in", church_names]},
+				fields=["name", "church_name"],
+				as_list=True,
+			)
+		)
+	return [
+		{
+			"name": r.name,
+			"title": r.listing_title,
+			"type": r.listing_type,
+			"offered_by": r.offered_by or churches.get(r.church) or r.organization,
+			"place": ", ".join(p for p in (r.city, r.state_province, r.country) if p),
+			"country": r.country,
+			"schedule": r.schedule,
+			"description": r.description,
+			"posted": str(frappe.utils.getdate(r.creation)),
+			"contact": {
+				"name": r.contact_name,
+				"phone": r.phone,
+				"email": r.email,
+				"website": r.website,
+			}
+			if with_contact
+			else None,
+		}
+		for r in rows
+	]
 
 
 def _published_profiles(limit: int | None = None, with_bio: bool = False) -> list[dict]:
