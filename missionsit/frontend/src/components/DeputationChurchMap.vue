@@ -76,7 +76,11 @@ function open(c) {
 </script>
 
 <template>
-  <section v-if="access && access !== 'not_for_you'" class="mt-6" aria-labelledby="church-map-heading">
+  <section v-if="pins.error && !access" class="mt-6">
+    <h2 class="heading t-h3">Church map</h2>
+    <p class="mt-2 text-[#C33A3A]">The church map could not load: {{ pins.error.messages?.[0] || pins.error.message }}</p>
+  </section>
+  <section v-else-if="access && access !== 'not_for_you'" class="mt-6" aria-labelledby="church-map-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="church-map-heading" class="heading t-h3">Church map</h2>
       <p v-if="access === 'ok'" class="text-sm text-ink-soft">
