@@ -46,6 +46,7 @@
 - Church visits: scheduled and completed, with the missionary, date, and outcome
 - Deputation schedule: plan a region or itinerary with a target number of churches between two dates
 - Reusable presentations (slides, videos, printed material) attached to visits
+- Church map for missionaries raising support, in the desk and the Member Portal: every church in the directory with a map location, coloured by your own visits and filterable by verification and accommodations; click a pin to open the church's profile
 
 ### Correspondence
 - Prayer letters written in the desk and sent to supporter groups
