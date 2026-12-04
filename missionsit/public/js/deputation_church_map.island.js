@@ -260,7 +260,18 @@ export function mount(target, options = {}) {
 
 	function draw(churches) {
 		layer?.remove();
-		layer = (L.markerClusterGroup ? clustered(churches) : dots(churches)).addTo(map);
+		layer = null;
+		if (L.markerClusterGroup) {
+			try {
+				layer = clustered(churches).addTo(map);
+			} catch (err) {
+				// An older Leaflet than the cluster plugin expects: draw plain dots instead.
+				console.warn("Church map: clustering failed, drawing dots", err);
+				layer?.remove();
+				layer = null;
+			}
+		}
+		if (!layer) layer = dots(churches).addTo(map);
 		const bounds = layer.getBounds();
 		if (!churches.length || !bounds.isValid()) map.setView([24, 10], 2);
 		else if (bounds.getEast() - bounds.getWest() > 180) map.setView([24, 10], 2);
@@ -309,8 +320,14 @@ export function mount(target, options = {}) {
 			return;
 		}
 		el.hidden = false;
-		ensureMap();
-		draw(data.churches);
+		try {
+			ensureMap();
+			draw(data.churches);
+		} catch (err) {
+			console.error("Church map", err);
+			say(__("The church map could not draw: {0}", [err.message || err]));
+			return;
+		}
 		drawLegend(data);
 		say(data.churches.length ? "" : __("No church with a map location matches these filters."));
 		// The box may have been laid out while hidden.
