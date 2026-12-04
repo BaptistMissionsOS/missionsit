@@ -34,7 +34,10 @@ const pins = createResource({
   method: 'GET',
 })
 function load() {
-  pins.submit({ view: view.value, visits: visits.value, accommodation: accommodation.value || undefined })
+  // A GET sends every parameter as text, so an unset one would arrive as "undefined": leave it out.
+  const params = { view: view.value, visits: visits.value }
+  if (accommodation.value) params.accommodation = accommodation.value
+  pins.submit(params)
 }
 watch([view, visits, accommodation], load, { immediate: true })
 

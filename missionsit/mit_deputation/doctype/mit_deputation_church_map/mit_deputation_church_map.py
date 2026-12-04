@@ -34,6 +34,7 @@ SEEKING_SUPPORT_MODELS = {"Deputation", "Blended"}
 
 VIEWS = {"All": "all", "Verified": "verified", "Unverified": "unverified", "Active": "active"}
 VISIT_FILTERS = {"All", "Not Visited", "Planned", "Visited"}
+ACCOMMODATIONS = {"Prophet's Chamber", "RV Space", "Room", "Member Home", "Other"}
 
 
 class MitDeputationChurchMap(Document):
@@ -91,7 +92,7 @@ def get_church_map(view: str = "All", accommodation: str | None = None, visits: 
 		}
 
 	churches = get_missionary_map(VIEWS.get(view, "all"))["churches"]
-	if accommodation:
+	if accommodation in ACCOMMODATIONS:
 		churches = [c for c in churches if accommodation in (c.get("accommodations") or [])]
 
 	latest = _my_visits()
