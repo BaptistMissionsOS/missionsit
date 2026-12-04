@@ -6,11 +6,13 @@
 // get_church_map in mit_deputation_church_map.py; clicking one opens that church's profile.
 //
 // Leaflet is the desk's own when it has loaded it (the Geolocation field uses it), otherwise it
-// is pulled from esm.sh, the same as the module home's Vue, so no build step is needed. Every
-// church is a dot on one canvas, which keeps thousands of them quick without clustering.
+// is pulled from esm.sh, the same as the module home's Vue, so no build step is needed. Nearby
+// churches gather into clusters until you zoom in (Leaflet.markercluster, also from esm.sh, as
+// the portal's map does); if the plugin cannot load, every church is a dot on one canvas instead.
 
 const METHOD = "missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_church_map.get_church_map";
 const LEAFLET = "1.9.4";
+const MARKERCLUSTER = "1.5.3";
 const PROFILE = "Mit Directory Church";
 
 // The pin's colour says where the reader stands with the church.
@@ -28,11 +30,34 @@ const WORLD = [
 let leaflet = null;
 
 async function loadLeaflet() {
-	if (window.L?.map) return window.L;
-	if (leaflet) return leaflet;
-	ensureStylesheet("mit-leaflet-css", `https://esm.sh/leaflet@${LEAFLET}/dist/leaflet.css`);
-	leaflet = import(`https://esm.sh/leaflet@${LEAFLET}`).then((mod) => mod.default || mod);
+	if (!leaflet) leaflet = loadLeafletOnce();
 	return leaflet;
+}
+
+async function loadLeafletOnce() {
+	let L = window.L?.map ? window.L : null;
+	if (!L) {
+		ensureStylesheet("mit-leaflet-css", `https://esm.sh/leaflet@${LEAFLET}/dist/leaflet.css`);
+		const mod = await import(`https://esm.sh/leaflet@${LEAFLET}`);
+		L = mod.default || mod;
+		// The cluster plugin attaches itself to a global L.
+		window.L = L;
+	}
+	if (!L.markerClusterGroup) {
+		ensureStylesheet("mit-markercluster-css", `https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/MarkerCluster.css`);
+		await loadScript(`https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/leaflet.markercluster.js?raw`).catch(() => {});
+	}
+	return L;
+}
+
+function loadScript(src) {
+	return new Promise((resolve, reject) => {
+		const script = document.createElement("script");
+		script.src = src;
+		script.onload = resolve;
+		script.onerror = () => reject(new Error(`Could not load ${src}`));
+		document.head.appendChild(script);
+	});
 }
 
 function ensureStylesheet(id, href) {
@@ -55,6 +80,9 @@ const STYLES = `
 .mit-dcm__tip { line-height: 1.45; }
 .mit-dcm__hint { color: #6b7280; font-size: 11px; }
 .leaflet-interactive { cursor: pointer; }
+.mit-dcm__pin { border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(20, 33, 61, 0.35); cursor: pointer; }
+.mit-dcm__cluster { display: grid; place-items: center; border-radius: 50%; background: rgba(45, 78, 156, 0.25); }
+.mit-dcm__cluster span { display: grid; place-items: center; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background: #2d4e9c; color: #fff; font: 600 12px/1 var(--font-stack, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 `;
 
 function ensureStyles() {
@@ -148,27 +176,91 @@ export function mount(target, options = {}) {
 		resize.observe(box);
 	}
 
+	function clusterIcon(cluster) {
+		const count = cluster.getChildCount();
+		const size = count < 10 ? 30 : count < 100 ? 36 : count < 1000 ? 44 : 52;
+		const label = count >= 1000 ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1)}k` : String(count);
+		return L.divIcon({ html: `<span>${label}</span>`, className: "mit-dcm__cluster", iconSize: [size, size] });
+	}
+
+	const pins = {};
+	function pinFor(state) {
+		if (!pins[state]) {
+			const tone = TONES[state] || TONES.none;
+			pins[state] = L.divIcon({
+				className: "mit-dcm__pin",
+				html: `<div style="width:100%;height:100%;border-radius:50%;background:${tone.color}"></div>`,
+				iconSize: [12, 12],
+				iconAnchor: [6, 6],
+			});
+		}
+		return pins[state];
+	}
+
+	function whenClicked(marker, c) {
+		marker.on("click", (event) => {
+			const e = event.originalEvent || {};
+			openProfile(c, e.metaKey || e.ctrlKey);
+		});
+		return marker;
+	}
+
+	// Nearby churches gather into clusters; a click on one flies in two to five levels, centred on
+	// it, so a cluster spread far apart still visibly opens up.
+	function clustered(churches) {
+		const group = L.markerClusterGroup({
+			chunkedLoading: true,
+			showCoverageOnHover: false,
+			spiderfyOnMaxZoom: true,
+			maxClusterRadius: 50,
+			iconCreateFunction: clusterIcon,
+			zoomToBoundsOnClick: false,
+		});
+		group.on("clusterclick", (event) => {
+			const cluster = event.layer;
+			const max = map.getMaxZoom();
+			if (map.getZoom() >= max) return cluster.spiderfy();
+			const zoom = map.getZoom();
+			const fit = map.getBoundsZoom(cluster.getBounds(), false, L.point(48, 48));
+			map.flyTo(cluster.getLatLng(), Math.min(max, zoom + 5, Math.max(zoom + 2, fit)), { duration: 0.6 });
+		});
+		group.addLayers(
+			churches.map((c) =>
+				whenClicked(
+					L.marker([c.lat, c.lng], { icon: pinFor(c.visit_state), alt: c.name, keyboard: false }).bindTooltip(
+						tooltip(c),
+						{ direction: "top", offset: [0, -6], className: "mit-dcm__tip" },
+					),
+					c,
+				),
+			),
+		);
+		return group;
+	}
+
+	// Without the cluster plugin: every church as a dot on one canvas, which stays quick.
+	function dots(churches) {
+		const renderer = L.canvas({ padding: 0.5, tolerance: 4 });
+		return L.featureGroup(
+			churches.map((c) =>
+				whenClicked(
+					L.circleMarker([c.lat, c.lng], {
+						renderer,
+						radius: c.visit_state === "none" ? 5 : 6,
+						weight: 1.5,
+						color: "#ffffff",
+						fillColor: (TONES[c.visit_state] || TONES.none).color,
+						fillOpacity: 1,
+					}).bindTooltip(tooltip(c), { direction: "top", offset: [0, -6], className: "mit-dcm__tip" }),
+					c,
+				),
+			),
+		);
+	}
+
 	function draw(churches) {
 		layer?.remove();
-		const renderer = L.canvas({ padding: 0.5, tolerance: 4 });
-		layer = L.featureGroup(
-			churches.map((c) => {
-				const tone = TONES[c.visit_state] || TONES.none;
-				const marker = L.circleMarker([c.lat, c.lng], {
-					renderer,
-					radius: c.visit_state === "none" ? 5 : 6,
-					weight: 1.5,
-					color: "#ffffff",
-					fillColor: tone.color,
-					fillOpacity: 1,
-				}).bindTooltip(tooltip(c), { direction: "top", offset: [0, -6], className: "mit-dcm__tip" });
-				marker.on("click", (event) => {
-					const e = event.originalEvent || {};
-					openProfile(c, e.metaKey || e.ctrlKey);
-				});
-				return marker;
-			}),
-		).addTo(map);
+		layer = (L.markerClusterGroup ? clustered(churches) : dots(churches)).addTo(map);
 		const bounds = layer.getBounds();
 		if (!churches.length || !bounds.isValid()) map.setView([24, 10], 2);
 		else if (bounds.getEast() - bounds.getWest() > 180) map.setView([24, 10], 2);

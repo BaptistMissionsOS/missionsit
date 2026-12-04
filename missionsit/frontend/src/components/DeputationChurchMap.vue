@@ -115,7 +115,6 @@ function open(c) {
       <ChurchMap
         class="mt-3"
         :churches="churches"
-        :clustered="churches.length > 500"
         :tooltip="tooltip"
         :height="isMobile ? '22rem' : '30rem'"
         @select="open"
