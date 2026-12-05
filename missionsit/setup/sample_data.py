@@ -24,6 +24,7 @@ _CHURCHES = [
 	{"church_name": "Berea Baptist Church",            "pastor_name": "Sopater",  "country": "Greece", "city": "Berea"},
 	{"church_name": "Philippi Baptist Church",         "pastor_name": "Lydia",    "country": "Greece", "city": "Philippi"},
 	{"church_name": "Corinth Baptist Church",          "pastor_name": "Apollos",  "country": "Greece", "city": "Corinth"},
+	{"church_name": "Amphipolis Baptist Church",       "pastor_name": "Epaphras", "country": "Greece", "city": "Amphipolis"},
 ]
 
 _MISSIONARIES = [
@@ -197,6 +198,100 @@ _CHURCH_PINS = [
 	("Berea Baptist Church",            40.5240, 22.2020),
 	("Philippi Baptist Church",         41.0130, 24.2860),
 	("Corinth Baptist Church",          37.9386, 22.9322),
+	("Amphipolis Baptist Church",       40.8217, 23.8461),
+]
+
+# --- Deputation ---------------------------------------------------------------------------------
+# Silas is on deputation, so most of the deputation records are his.
+
+# Places a church offers a visiting missionary: (church, accommodation type, beds, notes)
+_ACCOMMODATIONS = [
+	("Amphipolis Baptist Church", "Prophet's Chamber", 2, "A room over the fellowship hall, a day's walk from Philippi."),
+	("Berea Baptist Church",      "RV Space",          0, "Electric and water by the parsonage."),
+]
+
+# Churches a missionary has asked for a visit:
+# (church, missionary, status, first contacted offset, next follow-up offset or None,
+#  contact name, role, how, requested date offset or None, visit to link (visit_type) or None)
+_MEETING_REQUESTS = [
+	("Philippi Baptist Church", "Silas Antiochan", "Awaiting Reply", -10, -1,   "Lydia",    "Pastor",            "Email",   26,   None),
+	("Ephesus Baptist Church",  "Silas Antiochan", "Accepted",       -6,  None, "Tychicus", "Missions Chairman", "Phone",   19,   None),
+	("Corinth Baptist Church",  "Silas Antiochan", "Booked",         -21, None, "Apollos",  "Pastor",            "Letter",  12,   "Mission Committee"),
+	("Ephesus Baptist Church",  "Barnabas Levi",   "Contacted",      -2,  3,    "Tychicus", "Missions Chairman", "Email",   None, None),
+]
+
+# Notes of conversations: (church, missionary, day offset, summary, how, contact, role, next step, next step offset)
+_CONTACT_LOGS = [
+	("Philippi Baptist Church",  "Silas Antiochan", -10, "Emailed asking for a Sunday in the new year", "Email",     "Lydia",    "Pastor",
+	 "Call if no reply by Friday", -1),
+	("Ephesus Baptist Church",   "Silas Antiochan", -3,  "Missions chairman said yes to a Sunday evening", "Phone", "Tychicus", "Missions Chairman",
+	 "Send the prayer card and a short bio", 2),
+	("Jerusalem Baptist Church", "Silas Antiochan", -8,  "Met Pastor James; the church votes on new support in January", "In Person", "James", "Pastor",
+	 "Write after the January business meeting", 40),
+]
+
+# Prayer cards and the like: (missionary, name, type, received, reorder when down to, cost each)
+_MATERIALS = [
+	("Silas Antiochan", "Macedonian Call prayer card", "Prayer Card",   500, 100, 0.18),
+	("Silas Antiochan", "Come Over and Help Us DVD",   "DVD",           25,  5,   2.40),
+	("Silas Antiochan", "Tabletop display board",      "Display Board", 1,   0,   145.00),
+]
+
+# What the completed visit to Jerusalem handed out: (material, quantity)
+_JERUSALEM_HANDOUTS = [
+	("Macedonian Call prayer card", 40),
+	("Come Over and Help Us DVD", 25),
+]
+
+# Supporters who give through a church, so a support goal has church pledges to count:
+# (supporter, missionary, church, monthly amount, frequency, status)
+_CHURCH_PLEDGES = [
+	("Antioch Missions Committee", "Silas Antiochan", "First Baptist Church of Antioch", 500, "Monthly",   "Giving"),
+	("Berea Missions Fund",        "Silas Antiochan", "Berea Baptist Church",            450, "Quarterly", "Promised"),
+]
+
+# (church, missionary, type, amount, received offset, how, received by, thank-you sent,
+#  visit to link (visit_type) or None, supporter whose pledge it led to or None)
+_LOVE_OFFERINGS = [
+	("Jerusalem Baptist Church",        "Silas Antiochan", "Love Offering", 350, -8,  "Check",         "Missionary",    0,
+	 "Meeting with Pastor", None),
+	("First Baptist Church of Antioch", "Silas Antiochan", "Honorarium",    200, -30, "Bank Transfer", "Missionary",    1,
+	 None, "Antioch Missions Committee"),
+	("Philippi Baptist Church",         "Barnabas Levi",   "Love Offering", 150, -40, "Check",         "Sending Board", 1,
+	 None, None),
+]
+
+# (missionary, type, day offset, from, to, miles, rate per mile, amount, visit church, reimbursed by)
+_TRAVEL = [
+	("Silas Antiochan", "Mileage", -8, "Antioch",   "Jerusalem", 84,   0.70, None,  "Jerusalem Baptist Church", None),
+	("Silas Antiochan", "Lodging", -8, None,        "Jerusalem", None, None, 89.00, "Jerusalem Baptist Church", None),
+	("Silas Antiochan", "Meals",   -8, None,        "Jerusalem", None, None, 24.50, "Jerusalem Baptist Church", "Jerusalem Baptist Church"),
+	("Silas Antiochan", "Fuel",    -2, "Jerusalem", "Berea",     None, None, 61.30, None,                       None),
+]
+
+# (conference, church, missionary, status, start offset, days, apply-by offset or None, contact, role, theme)
+_CONFERENCES = [
+	("Ephesus Missions Conference", "Ephesus Baptist Church",          "Silas Antiochan", "Applied",     60,  4, 10,   "Tychicus", "Missions Chairman",
+	 "Into All the World"),
+	("Antioch Sending Conference",  "First Baptist Church of Antioch", "Silas Antiochan", "Considering", 120, 3, 12,   "Barnabas", "Pastor",
+	 "Separate Me Barnabas and Saul"),
+	("Jerusalem Mission Week",      "Jerusalem Baptist Church",        "Barnabas Levi",   "Confirmed",   40,  5, None, "James",    "Pastor",
+	 "Unto the Uttermost Part"),
+]
+
+# A trip's churches in order: (route, missionary, status, start offset, end offset,
+#  stops as (church, day offset, purpose, visit to link (visit_type) or None))
+_ROUTES = [
+	("Macedonia and Achaia", "Silas Antiochan", "Planning", 1, 14, [
+		("Berea Baptist Church",    1,  "Visit", "Sunday Service"),
+		("Philippi Baptist Church", 5,  "Visit", None),
+		("Corinth Baptist Church",  12, "Visit", "Mission Committee"),
+	]),
+]
+
+# (missionary, goal, monthly goal, reach-by offset)
+_SUPPORT_GOALS = [
+	("Silas Antiochan", "Full support for Macedonia", 5000, 180),
 ]
 
 # Sample missionary requests to show on the public Prayer Wall, and how often each was prayed
@@ -279,6 +374,17 @@ def load_sample_data() -> None:
 	_ensure_prayer_wall()
 	_ensure_visitor_prayers()
 	_ensure_listings()
+	_ensure_accommodations()
+	_ensure_meeting_requests()
+	_ensure_contact_logs()
+	_ensure_materials()
+	_ensure_handouts()
+	_ensure_church_pledges()
+	_ensure_love_offerings()
+	_ensure_travel()
+	_ensure_conferences()
+	_ensure_routes()
+	_ensure_support_goals()
 	frappe.db.commit()
 
 
@@ -739,5 +845,306 @@ def _ensure_listings() -> None:
 				"from_web": 1 if status == "Pending Review" else 0,
 				"submitter_name": contact if status == "Pending Review" else None,
 				"submitter_email": email if status == "Pending Review" else None,
+			}
+		).insert(ignore_permissions=True)
+
+
+# --- Deputation ---------------------------------------------------------------------------------
+
+
+def _visit(church_name: str, missionary: str, visit_type: str | None) -> str | None:
+	"""The sample Church Visit for this church, missionary and type."""
+	if not visit_type:
+		return None
+	church = _church_name(church_name)
+	if not church:
+		return None
+	return frappe.db.get_value(
+		"Mit Deputation Church Visit", {"church": church, "missionary": missionary, "visit_type": visit_type}, "name"
+	)
+
+
+def _ensure_accommodations() -> None:
+	for church_name, accommodation_type, beds, notes in _ACCOMMODATIONS:
+		church = _church_name(church_name)
+		if not church:
+			continue
+		doc = frappe.get_doc("Mit Directory Church", church)
+		if any(a.accommodation_type == accommodation_type for a in doc.accommodations):
+			continue
+		doc.append(
+			"accommodations",
+			{"accommodation_type": accommodation_type, "available": 1, "beds": beds or None, "notes": notes},
+		)
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_meeting_requests() -> None:
+	for (
+		church_name,
+		missionary,
+		status,
+		first,
+		follow_up,
+		contact,
+		role,
+		method,
+		requested,
+		visit_type,
+	) in _MEETING_REQUESTS:
+		church = _church_name(church_name)
+		if not church or frappe.db.exists(
+			"Mit Deputation Meeting Request", {"church": church, "missionary": missionary}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Meeting Request",
+				"church": church,
+				"missionary": missionary,
+				"status": status,
+				"first_contacted": add_days(today(), first),
+				"last_contacted": add_days(today(), first),
+				"next_follow_up": add_days(today(), follow_up) if follow_up is not None else None,
+				"contact_name": contact,
+				"contact_role": role,
+				"contact_method": method,
+				"requested_date": add_days(today(), requested) if requested is not None else None,
+				"visit_type": "Sunday Service" if requested is not None else None,
+				"church_visit": _visit(church_name, missionary, visit_type),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_contact_logs() -> None:
+	for church_name, missionary, offset, summary, method, contact, role, next_step, next_offset in _CONTACT_LOGS:
+		church = _church_name(church_name)
+		if not church or frappe.db.exists(
+			"Mit Deputation Church Contact Log", {"church": church, "missionary": missionary, "summary": summary}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Church Contact Log",
+				"church": church,
+				"missionary": missionary,
+				"summary": summary,
+				"contact_date": add_days(today(), offset),
+				"direction": "Outgoing",
+				"contact_method": method,
+				"contact_name": contact,
+				"contact_role": role,
+				"next_step": next_step,
+				"next_step_date": add_days(today(), next_offset),
+				"meeting_request": frappe.db.get_value(
+					"Mit Deputation Meeting Request", {"church": church, "missionary": missionary}, "name"
+				),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_materials() -> None:
+	for missionary, name, material_type, received, reorder, cost in _MATERIALS:
+		if frappe.db.exists("Mit Deputation Material", {"material_name": name, "missionary": missionary}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Material",
+				"material_name": name,
+				"missionary": missionary,
+				"material_type": material_type,
+				"status": "Active",
+				"quantity_received": received,
+				"reorder_level": reorder,
+				"unit_cost": cost,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_handouts() -> None:
+	"""The completed visit to Jerusalem handed out prayer cards and every DVD, so the DVDs show
+	as run out on the Deputation home."""
+	visit = _visit("Jerusalem Baptist Church", "Silas Antiochan", "Meeting with Pastor")
+	if not visit:
+		return
+	doc = frappe.get_doc("Mit Deputation Church Visit", visit)
+	have = {row.material for row in doc.get("materials", [])}
+	added = False
+	for name, quantity in _JERUSALEM_HANDOUTS:
+		material = frappe.db.get_value(
+			"Mit Deputation Material", {"material_name": name, "missionary": "Silas Antiochan"}, "name"
+		)
+		if material and material not in have:
+			doc.append("materials", {"material": material, "quantity": quantity})
+			added = True
+	if added:
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_church_pledges() -> None:
+	for supporter, missionary, church_name, amount, frequency, status in _CHURCH_PLEDGES:
+		if not frappe.db.exists("Mit Contacts Supporter", supporter):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": supporter,
+					"missionary": missionary,
+					"partnership_stage": "Partner",
+					"status": "Active",
+					"organization": _ORG["organization_name"],
+				}
+			).insert(ignore_permissions=True)
+		if frappe.db.exists("Mit Stewardship Pledge", {"supporter": supporter, "missionary": missionary}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Pledge",
+				"supporter": supporter,
+				"missionary": missionary,
+				"church": _church_name(church_name),
+				"fund": "General Support",
+				"amount": amount,
+				"frequency": frequency,
+				"status": status,
+				"start_date": add_months(today(), -2),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_love_offerings() -> None:
+	for (
+		church_name,
+		missionary,
+		offering_type,
+		amount,
+		offset,
+		method,
+		received_by,
+		thanked,
+		visit_type,
+		pledge_supporter,
+	) in _LOVE_OFFERINGS:
+		church = _church_name(church_name)
+		if not church or frappe.db.exists(
+			"Mit Deputation Love Offering",
+			{"church": church, "missionary": missionary, "offering_type": offering_type},
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Love Offering",
+				"church": church,
+				"missionary": missionary,
+				"church_visit": _visit(church_name, missionary, visit_type),
+				"offering_type": offering_type,
+				"amount": amount,
+				"received_date": add_days(today(), offset),
+				"payment_method": method,
+				"received_by": received_by,
+				"thank_you_sent": thanked,
+				"pledge": frappe.db.get_value(
+					"Mit Stewardship Pledge", {"supporter": pledge_supporter, "missionary": missionary}, "name"
+				)
+				if pledge_supporter
+				else None,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_travel() -> None:
+	for missionary, expense_type, offset, from_place, to_place, miles, rate, amount, visit_church, reimbursed_by in _TRAVEL:
+		if frappe.db.exists(
+			"Mit Deputation Travel Log",
+			{"missionary": missionary, "expense_type": expense_type, "to_place": to_place},
+		):
+			continue
+		visit_church_name = _church_name(visit_church) if visit_church else None
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Travel Log",
+				"missionary": missionary,
+				"expense_type": expense_type,
+				"travel_date": add_days(today(), offset),
+				"from_place": from_place,
+				"to_place": to_place,
+				"miles": miles,
+				"mileage_rate": rate,
+				"amount": amount,
+				"church_visit": frappe.db.get_value(
+					"Mit Deputation Church Visit", {"church": visit_church_name, "missionary": missionary}, "name"
+				)
+				if visit_church_name
+				else None,
+				"reimbursed": 1 if reimbursed_by else 0,
+				"reimbursed_by": _church_name(reimbursed_by) if reimbursed_by else None,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_conferences() -> None:
+	for name, church_name, missionary, status, start, days, apply_by, contact, role, theme in _CONFERENCES:
+		church = _church_name(church_name)
+		if not church or frappe.db.exists(
+			"Mit Deputation Missions Conference", {"conference_name": name, "missionary": missionary}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Missions Conference",
+				"conference_name": name,
+				"church": church,
+				"missionary": missionary,
+				"status": status,
+				"start_date": add_days(today(), start),
+				"end_date": add_days(today(), start + days - 1),
+				"application_deadline": add_days(today(), apply_by) if apply_by is not None else None,
+				"contact_name": contact,
+				"contact_role": role,
+				"theme": theme,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_routes() -> None:
+	for name, missionary, status, start, end, stops in _ROUTES:
+		if frappe.db.exists("Mit Deputation Route Plan", {"route_name": name, "missionary": missionary}):
+			continue
+		rows = []
+		for church_name, offset, purpose, visit_type in stops:
+			church = _church_name(church_name)
+			if church:
+				rows.append(
+					{
+						"church": church,
+						"stop_date": add_days(today(), offset),
+						"purpose": purpose,
+						"church_visit": _visit(church_name, missionary, visit_type),
+					}
+				)
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Route Plan",
+				"route_name": name,
+				"missionary": missionary,
+				"status": status,
+				"start_date": add_days(today(), start),
+				"end_date": add_days(today(), end),
+				"stops": rows,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_support_goals() -> None:
+	for missionary, name, monthly, reach_by in _SUPPORT_GOALS:
+		if frappe.db.exists("Mit Deputation Support Goal", {"missionary": missionary, "goal_name": name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Support Goal",
+				"goal_name": name,
+				"missionary": missionary,
+				"status": "Active",
+				"monthly_goal": monthly,
+				"target_date": add_days(today(), reach_by),
 			}
 		).insert(ignore_permissions=True)

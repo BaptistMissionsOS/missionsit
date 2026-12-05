@@ -148,7 +148,7 @@ The web app's pages:
 
 On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`.
 
-To try the web app with sample missionaries, prayer requests, listings and gift pages, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
+To try the web app with sample missionaries, prayer requests, listings and gift pages, and the Deputation module with meeting requests, a route plan, conferences, offerings, travel, materials and a support goal, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
 
 ```bash
 bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
