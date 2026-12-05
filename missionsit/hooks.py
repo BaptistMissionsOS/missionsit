@@ -18,7 +18,12 @@ add_to_apps_screen = [
 ]
 
 fixtures = [
-	{"dt": "Role", "filters": [["name", "in", ["Missionary", "Organization Admin", "Trip Leader", "Church User", "Agency User"]]]},
+	{
+		"dt": "Role",
+		"filters": [
+			["name", "in", ["Missionary", "Organization Admin", "Trip Leader", "Church User", "Agency User"]]
+		],
+	},
 ]
 
 after_install = "missionsit.setup.after_install"
@@ -43,6 +48,10 @@ doc_events = {
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 		],
 	},
+	"Mit Stewardship Pledge": {
+		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+	},
 	"Payment Request": {
 		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
 	},
@@ -60,6 +69,14 @@ permission_query_conditions = {
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
 	"Mit Contacts Missionary": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
+	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.get_permission_query_conditions",
+	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.get_permission_query_conditions",
+	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.get_permission_query_conditions",
+	"Mit Deputation Route Plan": "missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.get_permission_query_conditions",
+	"Mit Deputation Church Contact Log": "missionsit.mit_deputation.doctype.mit_deputation_church_contact_log.mit_deputation_church_contact_log.get_permission_query_conditions",
+	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.get_permission_query_conditions",
+	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.get_permission_query_conditions",
+	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
 }
 
 has_permission = {
@@ -73,6 +90,14 @@ has_permission = {
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.has_permission",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.has_permission",
+	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.has_permission",
+	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.has_permission",
+	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.has_permission",
+	"Mit Deputation Route Plan": "missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.has_permission",
+	"Mit Deputation Church Contact Log": "missionsit.mit_deputation.doctype.mit_deputation_church_contact_log.mit_deputation_church_contact_log.has_permission",
+	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.has_permission",
+	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.has_permission",
+	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",
 }
 
 scheduler_events = {

@@ -2,13 +2,17 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 // One desk module in the portal: a tab for each of its DocTypes the member can read, and a
-// list of their records, newest first.
-import { computed, ref, watch } from 'vue'
+// list of their records, newest first. Deputation adds the church map above its lists, for
+// missionaries seeking support (DeputationChurchMap shows nothing to anyone else).
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createResource } from 'frappe-ui'
 import { portalModules } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
+
+// Loaded only on the Deputation page: the map brings Leaflet and its tiles with it.
+const DeputationChurchMap = defineAsyncComponent(() => import('@/components/DeputationChurchMap.vue'))
 
 const props = defineProps({ module: { type: String, required: true } })
 const route = useRoute()
@@ -66,6 +70,8 @@ const summary = (row) =>
     </div>
     <template v-else>
       <h1 class="heading t-h1">{{ mod.title }}</h1>
+
+      <DeputationChurchMap v-if="module === 'deputation'" :module="module" />
 
       <div v-if="mod.doctypes.length > 1" class="mt-5 flex flex-wrap gap-2" role="tablist" :aria-label="`${mod.title} lists`">
         <button
